@@ -4,6 +4,8 @@ title: 别碰我的圆：数学，是最孤独的浪漫
 date: 2026-11-09 10:00:00
 categories:
   - 数学
+tags:
+  - 数学史
 comments: true
 ---
 

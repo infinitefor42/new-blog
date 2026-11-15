@@ -4,6 +4,8 @@ title: Linux 学习笔记（三）：自动化与实战
 date: 2026-06-26 22:10:00
 categories:
   - 笔记
+tags:
+  - Linux
 comments: true
 ---
 

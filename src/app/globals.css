@@ -610,6 +610,23 @@ body > * {
   }
 }
 
+/* 标签云悬浮动画：幅度与周期由 CSS 变量按标签定制 */
+@keyframes tag-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(var(--float-amp, 5px) * -1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag-cloud-item {
+    animation: none !important;
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out forwards;
 }

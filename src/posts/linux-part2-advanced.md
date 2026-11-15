@@ -4,6 +4,8 @@ title: Linux 学习笔记（二）：进阶操作与系统管理
 date: 2026-06-26 22:05:00
 categories:
   - 笔记
+tags:
+  - Linux
 comments: true
 ---
 

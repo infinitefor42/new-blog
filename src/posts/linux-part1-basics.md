@@ -4,6 +4,8 @@ title: Linux 学习笔记（一）：基础入门
 date: 2026-06-26 22:00:00
 categories:
   - 笔记
+tags:
+  - Linux
 comments: true
 ---
 

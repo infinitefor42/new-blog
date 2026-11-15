@@ -1,7 +1,7 @@
 ---
 title: "记忆树 — 3D 沉浸式记忆空间"
 date: "2026-06-12"
-tags: []
+tags: ["Three.js"]
 categories: ["项目"]
 excerpt: "基于 Three.js 的交互式 3D 记忆空间，融合粒子特效、音乐播放和相册系统，营造沉浸式回忆体验。"
 ---

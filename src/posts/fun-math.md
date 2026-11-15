@@ -4,6 +4,8 @@ date: 2026-04-12 09:23:34
 comments: true
 categories:
   - 数学
+tags:
+  - 趣味数学
 mathjax: true
 ---
 ## 拉马努金生日幻方：用你的生日打造专属数学魔法

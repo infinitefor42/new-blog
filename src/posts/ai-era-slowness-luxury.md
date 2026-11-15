@@ -4,6 +4,8 @@ title: AI 时代，慢成了一种奢侈
 date: 2026-10-04 10:00:00
 categories:
   - 笔记
+tags:
+  - 随笔
 comments: true
 ---
 
