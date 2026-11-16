@@ -49,4 +49,3 @@ No typecheck script — run `npx tsc --noEmit` if needed.
 - `public/games/` contains standalone HTML5 games (not Next.js routes)
 - `public/images/` holds blog post images — reference them in markdown as `/images/xxx.png`
 - `.env.local` contains Giscus config (excluded from git) — needed for comments to work
-- `tunnel.js` uses localtunnel for temporary public previews (subdomain: `infinite-blog-preview`)

@@ -10,7 +10,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-[🌐 Live Demo](https://caobowen.top) · [📦 Source](https://github.com/infinitefor42/new-blog)
+[🌐 Live Demo](https://caobowen.top) · [📦 Source](https://github.com/infinitefor42/new-blog) · [📡 RSS](https://caobowen.top/rss.xml)
 
 **🌐 English (current) | [简体中文](README.md)**
 
@@ -20,7 +20,7 @@
 
 ## 📖 About The Project
 
-INFINITE is a personal tech blog built on a warm rice-paper palette (`#F5EDE0`), Songti serif typography, and glassmorphism components.
+INFINITE is a personal tech blog built on a **rice-paper cream** `#F5EDE0` base, combining **Songti serif** typography with **Glassmorphism** components.
 
 ---
 
@@ -30,158 +30,73 @@ INFINITE is a personal tech blog built on a warm rice-paper palette (`#F5EDE0`),
 |:---|:---|:---|
 | **Framework** | Next.js 16 (App Router) | Static export (SSG), hosted on GitHub Pages |
 | **Language** | TypeScript 5 | Full type safety |
-| **Styling** | Tailwind CSS 4 | Utility CSS + custom theme tokens |
-| **UI Base** | HeroUI | Global provider & style infrastructure |
-| **Animation** | Framer Motion | Apple-easing transitions & SVG icon morphing |
-| **3D** | Three.js + React Three Fiber | Particle systems & scene rendering |
-| **Icons** | Lucide React / React Icons | Vector icon sets |
-| **Comments** | GitHub Giscus | Powered by GitHub Discussions, seamless theme sync |
-| **Backend** | Supabase | Guestbook storage & visit analytics (RLS + DB rate-limit triggers) |
-| **Theming** | next-themes | Light / dark mode |
+| **Styling** | Tailwind CSS 4 | Utility CSS + `@theme inline` theme tokens |
+| **Animation** | Framer Motion | Page transitions and interaction motion |
+| **3D** | Three.js + React Three Fiber | Memory Tree particle scenes |
+| **Markdown** | react-markdown + remark-gfm + KaTeX | GFM tables and math formulas |
+| **Comments** | GitHub Giscus | Powered by GitHub Discussions, theme-synced |
+| **Backend** | Supabase | Guestbook & visit analytics (RLS + rate-limit triggers) |
 
 ---
 
 ## 📁 Project Structure
 
-<details>
-<summary>📂 <strong>Click to expand the full project tree</strong> (collapsed by default)</summary>
-
 ```
 my-new-blog/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml              # GitHub Pages auto-deploy workflow
-│
-├── public/                         # Static assets
-│   ├── images/                     # Site logo & post illustrations
-│   ├── audio/                      # Memory Tree BGM (CC0 original synthesized ambient)
-│   ├── games/                      # HTML5 mini-games (Snake, MIT LICENSE included)
-│   ├── icons/                      # PWA icons (192 / 512 / maskable)
-│   ├── CNAME                       # Custom domain binding
-│   ├── manifest.json               # PWA manifest
-│   ├── robots.txt                  # Search engine crawl rules
-│   └── sw.js                       # Service Worker (static asset caching)
-│
+├── .github/workflows/deploy.yml
+├── public/
 ├── src/
-│   ├── app/                        # Next.js App Router routes
-│   │   ├── layout.tsx              # Root layout (fonts, Providers)
-│   │   ├── page.tsx                # Home (Hero + Skills + Projects + Blog preview)
-│   │   ├── globals.css             # Global styles (paper bg, glassmorphism, typography)
-│   │   ├── not-found.tsx           # 404 page
-│   │   ├── sitemap.ts              # Sitemap (generated at build time)
-│   │   ├── search-index.json/      # Full-text search static index (build-time)
-│   │   ├── memory-tree/
-│   │   │   ├── layout.tsx          # Memory Tree SEO metadata (server-injected)
-│   │   │   └── page.tsx            # Memory Tree page entry
-│   │   ├── guestbook/
-│   │   │   ├── layout.tsx          # Guestbook SEO metadata
-│   │   │   └── page.tsx            # Guestbook page
-│   │   └── blog/
-│   │       ├── layout.tsx          # Blog section layout
-│   │       ├── page.tsx            # Post list (tag cloud + category filter)
-│   │       ├── archive/page.tsx    # Archive page
-│   │       ├── search/page.tsx     # Full-text search page
-│   │       ├── tags/               # Tag aggregation (list + single tag)
-│   │       ├── categories/         # Category aggregation (list + single category)
-│   │       └── [slug]/page.tsx     # Post detail page (SSG)
-│   │
-│   ├── components/
-│   │   ├── landing/                # Home page sections
-│   │   │   ├── hero.tsx            # Avatar, motto, social link capsules
-│   │   │   ├── skills-section.tsx  # Tech-stack marquee (full-bleed + edge fade)
-│   │   │   ├── projects-section.tsx# Project showcase
-│   │   │   ├── blog-preview.tsx    # Latest posts preview
-│   │   │   ├── landing-sections.tsx# Below-fold sections bundle (merged chunk)
-│   │   │   └── lazy-sections.tsx   # Lazy entry for below-fold sections
-│   │   │
-│   │   ├── blog/                   # Blog feature components
-│   │   │   ├── blog-post.tsx       # Post renderer (Markdown + highlight + KaTeX)
-│   │   │   ├── blog-card.tsx       # Post card
-│   │   │   ├── post-grid.tsx       # Post grid list
-│   │   │   ├── page-header.tsx     # Section page header
-│   │   │   ├── search-client.tsx   # Search client component
-│   │   │   ├── table-of-contents.tsx # Table of contents (TOC)
-│   │   │   ├── reading-progress.tsx# Reading progress bar
-│   │   │   ├── giscus-comments.tsx # Giscus comments (theme-synced)
-│   │   │   ├── MemoryTree.tsx      # Memory Tree 3D scene
-│   │   │   └── memory-tree/        # Memory Tree sub-scenes (particle tree, energy beam, Klein bottle...)
-│   │   │
-│   │   ├── guestbook/              # Guestbook components
-│   │   │   └── guestbook-client.tsx# Guestbook (post / like / draft / anti-spam)
-│   │   │
-│   │   ├── layout/                 # Global layout components
-│   │   │   ├── navbar.tsx          # Top navbar (scroll-aware + mobile drawer)
-│   │   │   ├── theme-toggle.tsx    # Dark/light theme toggle
-│   │   │   └── footer.tsx          # Footer
-│   │   │
-│   │   ├── common/                 # Shared components
-│   │   │   ├── back-to-top.tsx     # Back to top
-│   │   │   ├── page-view-tracker.tsx # Visit tracking (route change → Supabase)
-│   │   │   ├── visit-stats.tsx     # Visit stats display (footer site-wide)
-│   │   │   ├── code-block.tsx      # Code block (PrismLight on-demand + copy button)
-│   │   │   ├── morph-icon.tsx      # SVG morph icons (hamburger ⇄ close)
-│   │   │   ├── typewriter.tsx      # Typewriter effect
-│   │   │   ├── space-button.tsx    # Space-style button
-│   │   │   ├── border-glow.tsx     # Border glow
-│   │   │   ├── spotlight-card.tsx  # Spotlight card
-│   │   │   ├── split-text.tsx      # Split-text animation
-│   │   │   └── service-worker-register.tsx # SW registration & update prompt
-│   │   │
-│   │   ├── providers.tsx           # Global Providers (HeroUI + next-themes)
-│   │   └── theme-script.tsx        # Anti-flash dark-mode init script
-│   │
-│   ├── lib/                        # Utilities
-│   │   ├── posts.ts                # Markdown post loading & metadata (build-time cache)
-│   │   ├── slugify.ts              # Heading → URL slug (shared by content & TOC, dedup)
-│   │   ├── supabase.ts             # Supabase REST client (guestbook CRUD + atomic-like RPC)
-│   │   ├── analytics.ts            # Visit analytics reporting & queries
-│   │   └── animations.ts           # Shared animation constants & variant factories
-│   │
-│   ├── config/                     # Configuration
-│   │   ├── site.ts                 # Site info (nav, social links, Giscus config)
-│   │   └── photos.ts               # Memory Tree album data config
-│   │
-│   └── posts/                      # Blog posts (Markdown source)
-│
-├── supabase/
-│   └── page_views.sql              # DB scripts (stats table / RPC / RLS / rate-limit triggers)
-│
-├── next.config.ts                  # Next.js config (static export)
-├── tsconfig.json                   # TypeScript compiler config
-├── pnpm-workspace.yaml             # pnpm workspace config
-├── .env.local                      # Env vars (Giscus + Supabase, not committed)
-└── package.json                    # Dependencies & scripts
+│   ├── app/          # Routes: home / blog / guestbook / memory tree
+│   ├── components/   # Layout, blog, landing and shared components
+│   ├── config/       # site.ts, photos.ts
+│   ├── lib/          # posts, supabase, analytics, ...
+│   └── posts/        # Markdown posts
+├── supabase/page_views.sql
+├── next.config.ts
+└── package.json
 ```
-
-</details>
 
 ---
 
 ## ✨ Key Features
 
-- **🎨 Paper aesthetics** — `#F5EDE0` warm cream base with SVG noise texture, Songti SC headings, three-tier glassmorphism cards
-- **📝 Polished Markdown** — KaTeX math, GFM tables, PrismLight on-demand highlighting, filename bar + one-click copy, TOC anchors with deduplicated heading IDs
-- **🔍 Full-text search** — Build-time static index (`/search-index.json`), client-side search over title / excerpt / body, tag & category aggregation pages
-- **💬 Guestbook** — Anonymous notes with draft autosave, atomic like counting via Supabase RPC, layered anti-spam (client filters + DB rate-limit triggers), anon role locked to SELECT + INSERT only
-- **📊 Self-hosted analytics** — PV/UV stats on Supabase (replacing busuanzi), RLS write-only for anon, DB-level insert rate limiting
-- **⚡ Performance & PWA** — Service Worker Cache First for hashed assets, lazy below-fold sections, installable manifest
-- **🎮 Game lab** — Classic Snake (keyboard + touch), served at `/games/Snake_Game/index.html`, MIT licensed
-- **🌳 Memory Tree** — 174,000-particle Three.js dreamscape, CC0 original synthesized ambient music, album system, 3-tier device-adaptive particle scaling (35%/60%/100%), audio loaded on demand
-- **💬 Giscus comments** — Theme-synced via `postMessage` on every post page
-- **📱 Responsive** — Adaptive layouts, mobile drawer navigation, touch gestures
+### 🎨 Visuals & Theming
 
----
+- Rice-paper cream base `#F5EDE0` with an SVG noise texture, serif headings throughout, three tiers of glass cards
+- Dark mode `#121212` ink black with `#f5f0e8` rice white; the BB-8 switch reveals the new theme as a circle from its center, falling back to an instant swap when View Transitions is unsupported or reduced motion is preferred
+- Five accent colors (Ink / Cinnabar / Celadon / Indigo / Crimson) drive headings, hover states, and card borders, with both tiers meeting WCAG AA; theme persists with no first-paint flash
 
-## 🚀 Quick Start
+### 📝 Markdown
 
-```bash
-pnpm install     # Install dependencies
-pnpm dev         # Dev server on :3000
-pnpm build       # Static export to ./out
-pnpm lint        # ESLint
-```
+- KaTeX math, GFM tables, and task lists; single-line `$$formula$$` is normalized into a block formula
+- Code blocks with a filename bar and one-click copy; PrismLight loads language bundles on demand
+- TOC anchors + reading progress bar + back to top, with automatic heading-ID deduplication
 
-Copy `.env.local` with your Giscus & Supabase variables (see `src/config/site.ts` and `supabase/page_views.sql` for reference). Deploy by pushing to `main` — GitHub Actions builds and publishes to GitHub Pages automatically.
+### 🔍 Search, Tags & Archive
+
+- Build-time static search index; the client fetches it once and searches title / excerpt / body with no backend
+- Tag cloud scales with post counts on a logarithmic scale, ordered by a deterministic shuffle that keeps SSG and hydration in sync
+- Categories grouped in a preset order, archive grouped by year, plus an RSS feed
+
+### 💬 Interaction & Data
+
+- Guestbook with anonymous sticky notes, note color and icon pickers, and draft autosave; likes increment atomically via RPC
+- Two-layer anti-spam: client-side keyword filter / throttling / honeypot plus DB trigger rate limiting; the anon role can only read and insert
+- Self-hosted PV / UV stats (replacing busuanzi), disabled in local development; write-only for anon, reads via `security definer` RPCs
+- Footer shows site-wide traffic and reporting fires on route changes; Giscus comments sync with the theme live
+
+### ⚡ Engineering Quality
+
+- Tiered Service Worker caching: `/_next/` assets Cache First, everything else Network First, with an offline fallback
+- Below-fold home sections lazy-loaded; PWA manifest and icons support home-screen install
+- Mobile drawer supports Esc to close, background scroll lock, and focus restoration; interactive elements carry ARIA semantics
+- `MotionConfig reducedMotion="user"` degrades animations uniformly; hover interactions only on hover-capable devices
+
+### 🌳 Experimental Content
+
+- Three.js Memory Tree: a starfield of ~174,000 particles, scaled across three device tiers
+- Built-in CC0 original ambient music (loaded on demand) and grouped albums
+- Game lab: an HTML5 Canvas Snake game with keyboard and touch controls
 
 ---
 

@@ -10,7 +10,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-[🌐 在线预览](https://caobowen.top) · [📦 源码仓库](https://github.com/infinitefor42/new-blog)
+[🌐 在线预览](https://caobowen.top) · [📦 源码仓库](https://github.com/infinitefor42/new-blog) · [📡 RSS](https://caobowen.top/rss.xml)
 
 **🌐 简体中文（默认） | [English](README.en.md)**
 
@@ -18,213 +18,85 @@
 
 ---
 
-## 📖 About The Project
+## 📖 项目简介
 
-INFINITE 是一个以 **宣纸暖米色 `#F5EDE0`** 为底色、融合 **宋体字型** 与 **玻璃拟态（Glassmorphism）** 组件的个人技术博客。
+INFINITE 是一个以 **宣纸暖米色** `#F5EDE0` 为底色、融合 **宋体字型** 与 **玻璃拟态（Glassmorphism）** 组件的个人技术博客。
 
 ---
 
-## 🛠 Tech Stack
+## 🛠 技术栈
 
 | 层级 | 技术 | 说明 |
 |:---|:---|:---|
 | **框架** | Next.js 16 (App Router) | 静态导出（SSG），GitHub Pages 托管 |
 | **语言** | TypeScript 5 | 全站类型安全 |
-| **样式** | Tailwind CSS 4 | 原子化 CSS + 自定义主题变量 |
-| **UI 基础** | HeroUI | 全局 Provider 与样式基础设施 |
-| **动画** | Framer Motion | Apple 风格缓动曲线的页面转场与 SVG 图标变形 |
-| **3D** | Three.js + React Three Fiber | 3D 粒子系统与场景渲染 |
-| **图标** | Lucide React / React Icons | 矢量图标库 |
-| **评论** | GitHub Giscus | 基于 GitHub Discussions，明暗主题丝滑联动 |
-| **后端** | Supabase | 留言墙存储 + 访问量统计（RLS + 数据库限流触发器） |
-| **主题** | next-themes | 亮色 / 暗色切换 |
+| **样式** | Tailwind CSS 4 | 原子化 CSS + `@theme inline` 主题变量 |
+| **动画** | Framer Motion | 页面转场与交互动效 |
+| **3D** | Three.js + React Three Fiber | 记忆树粒子场景 |
+| **Markdown** | react-markdown + remark-gfm + KaTeX | GFM 表格与数学公式 |
+| **评论** | GitHub Giscus | 基于 GitHub Discussions，明暗主题联动 |
+| **后端** | Supabase | 留言墙与访问统计（RLS + 限流触发器） |
 
 ---
 
-## 📁 Project Structure
-
-<details>
-<summary>📂 <strong>点击展开完整项目结构</strong>（默认收起，点击标题查看框架层级）</summary>
+## 📁 目录结构
 
 ```
 my-new-blog/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml              # GitHub Pages 自动部署工作流
-│
-├── public/                         # 静态公共资源
-│   ├── images/                     # 网站 Logo 与文章配图
-│   ├── audio/                      # 记忆树背景音乐（CC0 原创合成环境音乐）
-│   ├── games/                      # HTML5 小游戏（贪吃蛇，含 MIT LICENSE）
-│   ├── icons/                      # PWA 图标（192 / 512 / maskable）
-│   ├── CNAME                       # 自定义域名绑定
-│   ├── manifest.json               # PWA 应用清单
-│   ├── robots.txt                  # 搜索引擎抓取规则
-│   └── sw.js                       # Service Worker（静态资源缓存）
-│
+├── .github/workflows/deploy.yml
+├── public/
 ├── src/
-│   ├── app/                        # Next.js App Router 路由
-│   │   ├── layout.tsx              # 根布局（字体加载、Providers 注入）
-│   │   ├── page.tsx                # 首页（Hero + 技能 + 项目 + 博客预览）
-│   │   ├── globals.css             # 全局样式（宣纸背景、玻璃拟态、排版系统）
-│   │   ├── not-found.tsx           # 404 页面
-│   │   ├── sitemap.ts              # 站点地图（构建时生成）
-│   │   ├── search-index.json/      # 全文搜索静态索引（构建时生成）
-│   │   ├── memory-tree/
-│   │   │   ├── layout.tsx          # 记忆树 SEO 元数据（服务端注入）
-│   │   │   └── page.tsx            # 记忆树页面入口
-│   │   ├── guestbook/
-│   │   │   ├── layout.tsx          # 留言墙 SEO 元数据
-│   │   │   └── page.tsx            # 留言墙页面
-│   │   └── blog/
-│   │       ├── layout.tsx          # 博客分区布局
-│   │       ├── page.tsx            # 博客列表页（标签云 + 分类筛选）
-│   │       ├── archive/page.tsx    # 文章归档页
-│   │       ├── search/page.tsx     # 全文搜索页
-│   │       ├── tags/               # 标签聚合页（列表 + 单标签）
-│   │       ├── categories/         # 分类聚合页（列表 + 单分类）
-│   │       └── [slug]/page.tsx     # 文章详情页（SSG 静态生成）
-│   │
-│   ├── components/
-│   │   ├── landing/                # 首页板块组件
-│   │   │   ├── hero.tsx            # 头像、座右铭、社交链接胶囊
-│   │   │   ├── skills-section.tsx  # 技术栈走马灯（全屏出血 + 两端渐隐）
-│   │   │   ├── projects-section.tsx# 项目作品展示
-│   │   │   ├── blog-preview.tsx    # 最新文章预览
-│   │   │   ├── landing-sections.tsx# 非首屏区块聚合（合并 chunk）
-│   │   │   └── lazy-sections.tsx   # 非首屏区块懒加载入口
-│   │   │
-│   │   ├── blog/                   # 博客功能组件
-│   │   │   ├── blog-post.tsx       # 文章渲染（Markdown + 代码高亮 + 数学公式）
-│   │   │   ├── blog-card.tsx       # 文章卡片
-│   │   │   ├── post-grid.tsx       # 文章网格列表
-│   │   │   ├── page-header.tsx     # 分区页头
-│   │   │   ├── search-client.tsx   # 搜索客户端组件
-│   │   │   ├── table-of-contents.tsx # 文章目录（TOC）
-│   │   │   ├── reading-progress.tsx# 阅读进度条
-│   │   │   ├── giscus-comments.tsx # Giscus 评论组件（明暗主题联动）
-│   │   │   ├── MemoryTree.tsx      # 记忆树 3D 场景组件
-│   │   │   └── memory-tree/        # 记忆树子场景（粒子树 / 能量束 / 克莱因瓶等）
-│   │   │
-│   │   ├── guestbook/              # 留言墙组件
-│   │   │   └── guestbook-client.tsx# 留言墙（发布 / 点赞 / 草稿 / 反垃圾）
-│   │   │
-│   │   ├── layout/                 # 全局布局组件
-│   │   │   ├── navbar.tsx          # 顶部导航栏（滚动感知 + 移动端抽屉）
-│   │   │   ├── theme-toggle.tsx    # 暗亮主题切换按钮
-│   │   │   └── footer.tsx          # 页脚
-│   │   │
-│   │   ├── common/                 # 通用组件
-│   │   │   ├── back-to-top.tsx     # 回到顶部
-│   │   │   ├── page-view-tracker.tsx # 访问埋点（路由变化上报 Supabase）
-│   │   │   ├── visit-stats.tsx     # 访问量展示（页脚全站统计）
-│   │   │   ├── code-block.tsx      # 代码块（PrismLight 按需高亮 + 复制按钮）
-│   │   │   ├── morph-icon.tsx      # SVG 变形图标（汉堡 ⇄ 关闭丝滑过渡）
-│   │   │   ├── typewriter.tsx      # 打字机效果
-│   │   │   ├── space-button.tsx    # 太空风格按钮
-│   │   │   ├── border-glow.tsx     # 边框辉光
-│   │   │   ├── spotlight-card.tsx  # 聚光灯卡片
-│   │   │   ├── split-text.tsx      # 文字分割动画
-│   │   │   └── service-worker-register.tsx # SW 注册与更新提示
-│   │   │
-│   │   ├── providers.tsx           # 全局 Provider（HeroUI + next-themes）
-│   │   └── theme-script.tsx        # 防闪烁暗色模式初始化脚本
-│   │
-│   ├── lib/                        # 工具库
-│   │   ├── posts.ts                # Markdown 文章加载与元数据解析（构建期缓存）
-│   │   ├── slugify.ts              # 标题转 URL slug（正文与 TOC 共用，重名去重）
-│   │   ├── supabase.ts             # Supabase REST 客户端（留言 CRUD + RPC 原子点赞）
-│   │   ├── analytics.ts            # 访问量统计上报与查询
-│   │   └── animations.ts           # 共享动画常量与变体工厂
-│   │
-│   ├── config/                     # 配置文件
-│   │   ├── site.ts                 # 站点信息（导航、社交链接、Giscus 配置）
-│   │   └── photos.ts               # 记忆树相册数据配置
-│   │
-│   └── posts/                      # 博客文章（Markdown 源文件）
-│
-├── supabase/
-│   └── page_views.sql              # 数据库脚本（统计表 / RPC / RLS / 限流触发器）
-│
-├── next.config.ts                  # Next.js 配置（静态导出）
-├── tsconfig.json                   # TypeScript 编译配置
-├── pnpm-workspace.yaml             # pnpm 工作区配置
-├── .env.local                      # 环境变量（Giscus + Supabase 配置，不提交）
-└── package.json                    # 项目依赖与脚本
+│   ├── app/          # 路由：首页 / 博客 / 留言墙 / 记忆树
+│   ├── components/   # 布局、博客、落地页与通用组件
+│   ├── config/       # site.ts、photos.ts
+│   ├── lib/          # posts、supabase、analytics 等
+│   └── posts/        # Markdown 文章
+├── supabase/page_views.sql
+├── next.config.ts
+└── package.json
 ```
-
-</details>
 
 ---
 
-## ✨ Key Features
+## ✨ 核心特性
 
-### 🎨 宣纸美学视觉体系
+### 🎨 视觉与主题
 
-- 全站 `#F5EDE0` 暖米色底色，搭配 `body::before` SVG 噪声纹理模拟宣纸纤维质感
-- 宋体（Songti SC）字型贯穿标题与 Logo，技术内容兼具人文温度
-- 三层玻璃拟态卡片（`glass-card` / `glass-card-subtle` / `glass-card-strong`），覆盖所有交互组件
-- 彻底抹平组件间色差与顽固横线，页面背景浑然一体
+- 宣纸暖米底 `#F5EDE0` + SVG 噪声纹理，宋体标题贯穿全站，三层玻璃拟态卡片
+- 暗色档 `#121212` 墨黑 + `#f5f0e8` 米白；明暗切换以 BB-8 开关为圆心圆形扩散，不支持 View Transitions 或偏好减少动效时降级为瞬时切换
+- 五色主题色（墨 / 朱砂 / 青瓷 / 黛蓝 / 绛红）驱动标题、悬停态与卡片描边，双档色值满足 WCAG AA；配色持久化，首屏无闪烁
 
-### 📝 极致的 Markdown 排版
+### 📝 Markdown 排版
 
-- 修复 Tailwind Typography 默认反引号伪元素（`::before` / `::after`）导致的行内代码外露 Bug
-- 行内代码渲染为暖灰色微代码块：`rgba(25,19,15,0.05)` 背景 + 圆角边框 + 微妙阴影
-- 完美支持数学公式（KaTeX）、表格（GFM）、任务列表等扩展语法
-- 代码块带文件名顶栏与一键复制按钮，PrismLight 按需加载语言包
-- 文章目录（TOC）锚点跳转 + 顶部阅读进度条 + 回到顶部
-- 正文与目录的标题 ID 双侧同源生成，含链接语法标题与重名标题锚点一一对应
+- 支持 KaTeX 公式、GFM 表格与任务列表，单行 `$$公式$$` 自动规范为块级
+- 代码块带文件名顶栏与一键复制，PrismLight 按需加载语言包
+- 目录锚点 + 阅读进度条 + 回到顶部，标题 ID 自动去重
 
-### 🔍 全文搜索与聚合页
+### 🔍 检索、标签与归档
 
-- 构建时生成静态搜索索引（`/search-index.json`），客户端检索标题 / 摘要 / 正文全文
-- 标签云按文章数分档展示，标签 / 分类均有独立聚合页
+- 构建期生成静态搜索索引，客户端一次拉取即可检索标题 / 摘要 / 正文，无需后端
+- 标签云按文章数对数分级，确定性乱序保证静态导出与 hydration 一致
+- 分类按预设顺序聚合，归档按年份分组，另提供 RSS 订阅源
 
-### 💬 留言墙（Supabase 全栈）
+### 💬 互动与数据
 
-- 匿名留言：昵称 + 内容 + 便签颜色 + 头像选择，草稿自动保存
-- 点赞系统：Supabase RPC 原子递增（`like_count = like_count + 1`），并发点赞不丢数
-- 纵深反垃圾：客户端敏感词 / 限流 / 蜜罐 + 数据库触发器服务端限流（同昵称 60s × 1，全局 60s × 5）
-- 权限收口：anon 角色仅 SELECT + INSERT，无法篡改或删除任何留言
+- 留言墙支持匿名便签、配色与图案自选、草稿自动保存；点赞经 RPC 原子递增，并发不丢数
+- 双层反垃圾：客户端敏感词 / 限流 / 蜜罐 + 数据库触发器限流；anon 角色仅能读取与新增
+- 自建 PV / UV 统计（替代不蒜子），本地开发自动屏蔽；anon 只写不读，查询走 `security definer` RPC
+- 页脚展示全站访问量，路由切换自动上报；Giscus 评论随明暗主题实时同步
 
-### 📊 自建访问量统计
+### ⚡ 工程品质
 
-- 基于 Supabase 的 PV / UV 统计（替代不蒜子），本地开发环境自动屏蔽，避免污染数据
-- RLS 策略：anon 只写不读，统计查询全部走 `security definer` RPC
-- 数据库级插入限流（同访客 10s × 1 + 全局 1s × 10），curl 刷量直接拒绝
+- Service Worker 分层缓存：`/_next/` 资源 Cache First，其余 Network First，离线回退预缓存首页
+- 首页非首屏区块懒加载；PWA 清单与图标支持添加到主屏幕
+- 移动端抽屉支持 Esc 关闭、背景滚动锁与焦点归还，交互元素具备完整 ARIA 语义
+- `MotionConfig reducedMotion="user"` 统一降级动画，悬停交互仅在支持悬停的设备启用
 
-### ⚡ 性能与 PWA
+### 🌳 实验性内容
 
-- Service Worker 对 `_next/static` 静态资源采用 Cache First 策略，二次访问秒开
-- 首页非首屏区块懒加载 + 合并动态 import，减少 chunk 碎片化
-- PWA 应用清单 + 图标，支持添加到主屏幕
-
-### 🎮 原生游戏实验室
-
-- 通过 Next.js 静态资源路由无缝内嵌 HTML5 Canvas 小游戏
-- 经典贪吃蛇（Snake Game）：支持 PC 键盘 + 移动端触控适配（MIT 授权，见游戏目录 LICENSE）
-- 访问路径：`/games/Snake_Game/index.html`
-
-### 🌳 记忆树 — 3D 沉浸式记忆空间
-
-- 基于 Three.js 的 3D 粒子系统，174,000 个粒子构建梦幻星海
-- 内置音乐播放器：CC0 原创合成环境音乐（零版权风险），唱片机样式控制按钮
-- 相册系统：支持多张照片组成相册，点击查看详情，懒加载优化性能（目前无照片）
-- 性能自适应：按设备硬件层级（CPU 核心数 / 内存 / 移动端 UA）三档动态调整粒子数量（35% / 60% / 100%）
-- 音频按需加载（`preload="none"`），进页零流量，播放时才加载
-- 访问路径：`/memory-tree`
-
-### 💬 GitHub Giscus 评论系统
-
-- 基于 GitHub Discussions 的评论，零后端、零成本
-- 明暗主题丝滑联动：切换主题时通过 `postMessage` 实时切换 Giscus iframe 样式
-- 全站文章详情页自动覆盖，无需手动嵌入
-
-### 📱 响应式设计
-
-- 桌面端与移动端自适应布局
-- 移动端导航抽屉、触控手势支持
-- 性能优化：懒加载、粒子数量动态调整
+- Three.js 记忆树：约 17.4 万粒子星海，按设备性能三档调整粒子数量
+- 内置 CC0 原创环境音乐（按需加载）与相册分组展示
+- 游戏实验室：HTML5 Canvas 贪吃蛇，支持键盘与移动端触控
 
 ---
 

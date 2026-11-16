@@ -88,11 +88,19 @@
 }
 
 /* ========================================
-   动态主题色：五色体系（墨/青瓷/黛蓝/赭石/绛红）
+   动态主题色：五色体系（墨/朱砂/青瓷/黛蓝/绛红）
    「墨」为默认档，不设置 data-accent，走 :root/.dark 基础变量
    --brand        大标题等大尺寸元素（暖米底上对比度 ≥ 3:1）
    --brand-strong 小字号文字（暖米底上对比度 ≥ 4.5:1，WCAG AA）
    ======================================== */
+[data-accent="zhusha"] {
+  --brand: #e04e28;
+  --brand-strong: #c23a22;
+}
+[data-accent="zhusha"].dark {
+  --brand: #f27052;
+  --brand-strong: #f27052;
+}
 [data-accent="qingci"] {
   --brand: #5f7a68;
   --brand-strong: #4f6a5a;
@@ -108,14 +116,6 @@
 [data-accent="dai"].dark {
   --brand: #8aa8c4;
   --brand-strong: #8aa8c4;
-}
-[data-accent="zhe"] {
-  --brand: #b06a3b;
-  --brand-strong: #8f5a2b;
-}
-[data-accent="zhe"].dark {
-  --brand: #d99873;
-  --brand-strong: #d99873;
 }
 [data-accent="jiang"] {
   --brand: #a04a4a;
@@ -1776,7 +1776,13 @@ body > * {
   animation: marquee-border-spin 5s linear infinite;
 }
 
-/* 主题色联动：青瓷 / 黛蓝 / 赭石 / 绛红（对应各自 dark 档的 --brand 色系） */
+/* 主题色联动：朱砂 / 青瓷 / 黛蓝 / 绛红（对应各自 dark 档的 --brand 色系） */
+.dark[data-accent="zhusha"] .marquee-border::before {
+  --marquee-glow: rgba(242, 112, 82, 0.85);
+  --marquee-glow-soft: rgba(242, 112, 82, 0.12);
+  --marquee-core: rgba(252, 220, 208, 0.95);
+}
+
 .dark[data-accent="qingci"] .marquee-border::before {
   --marquee-glow: rgba(143, 184, 157, 0.85);
   --marquee-glow-soft: rgba(143, 184, 157, 0.12);
@@ -1787,12 +1793,6 @@ body > * {
   --marquee-glow: rgba(138, 168, 196, 0.85);
   --marquee-glow-soft: rgba(138, 168, 196, 0.12);
   --marquee-core: rgba(219, 231, 243, 0.95);
-}
-
-.dark[data-accent="zhe"] .marquee-border::before {
-  --marquee-glow: rgba(217, 152, 115, 0.85);
-  --marquee-glow-soft: rgba(217, 152, 115, 0.12);
-  --marquee-core: rgba(243, 221, 208, 0.95);
 }
 
 .dark[data-accent="jiang"] .marquee-border::before {
@@ -1812,3 +1812,16 @@ body > * {
     animation: none;
   }
 }
+
+/* ========================================
+   主题圆形扩散切换（View Transitions API）
+   关闭浏览器默认的交叉淡化，由 JS 对新主题快照层做圆形扩散。
+   旧画面留在下层，新画面从开关圆心铺满，图标随快照一同呈现，
+   不会被遮罩压暗。
+   ======================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
