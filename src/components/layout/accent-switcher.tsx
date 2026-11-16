@@ -149,7 +149,8 @@ export function AccentSwitcher() {
               transition: { delay: (total - 1) * STAGGER + 0.2, duration: 0.15 },
             }}
             transition={{ duration: 0.12 }}
-            className="absolute right-0 top-full z-50 mt-2 glass-card p-3 shadow-xl"
+            className="absolute right-[-3rem] top-full z-50 mt-2 max-w-[calc(100vw-1.5rem)]
+              glass-card p-3 shadow-xl md:right-0"
           >
             <div className="flex items-start">
               {ACCENTS.map((a, i) => (
