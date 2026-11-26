@@ -1,34 +1,16 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 
 const emptySubscribe = () => () => {};
 
-/** View Transitions API 的最小类型（TS lib 尚未内置） */
-interface ViewTransition {
-  ready: Promise<void>;
-  finished: Promise<void>;
-}
-type StartViewTransition = (callback: () => void) => ViewTransition;
-
-/** 圆形扩散时长，对齐参考方案「约 500 毫秒」 */
-const REVEAL_DURATION = 500;
-const REVEAL_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
-
 /**
- * BB-8 主题切换开关（改编自 Uiverse.io by Galahhad）
- * checkbox 选中 = 暗黑模式；通过 next-themes 驱动明暗切换。
- *
- * 切换用 View Transitions 圆形扩散：以开关为圆心，新主题快照层
- * 从 0 扩散铺满全屏。新旧画面同时存在，图标随新快照一同呈现，
- * 不会被任何遮罩盖住（此前用全屏深色遮罩会压暗导航栏图标）。
- * 降级：不支持 View Transitions / 减少动态偏好时瞬时切换。
+ * 日月主题切换开关（改编自 Uiverse.io by andrew-demchenk0）
+ * checkbox 选中 = 暗黑模式；通过 next-themes 驱动明暗切换，瞬时完成。
  */
 export function ThemeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
-  const labelRef = useRef<HTMLLabelElement>(null);
-  const busyRef = useRef(false);
   // 用 useSyncExternalStore 区分服务端/客户端渲染，避免 mounted 反模式
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -38,106 +20,31 @@ export function ThemeToggle() {
 
   const isDark = mounted && resolvedTheme === "dark";
 
-  const handleChange = (next: "dark" | "light") => {
-    const root = document.documentElement;
-    const startViewTransition = (
-      document as Document & { startViewTransition?: StartViewTransition }
-    ).startViewTransition?.bind(document);
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const applyTheme = () => {
-      root.classList.toggle("dark", next === "dark");
-      root.style.colorScheme = next;
-      setTheme(next);
-    };
-
-    // 降级路径：不支持 View Transitions / 减少动态偏好 / 上一次动画进行中
-    if (!startViewTransition || reduced || busyRef.current) {
-      applyTheme();
-      return;
-    }
-    busyRef.current = true;
-
-    // 圆心取开关中心，半径覆盖到视口最远角
-    const rect = labelRef.current?.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
-    const y = rect ? rect.top + rect.height / 2 : 0;
-    const radius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    const transition = startViewTransition(applyTheme);
-
-    transition.ready
-      .then(() => {
-        // 只作用于新主题快照层：圆形从开关扩散铺满，旧画面在其下
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${radius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: REVEAL_DURATION,
-            easing: REVEAL_EASING,
-            pseudoElement: "::view-transition-new(root)",
-          }
-        );
-      })
-      .catch(() => {
-        // 过渡被跳过（如快速连续切换）：主题已应用，无需处理
-      });
-
-    transition.finished
-      .catch(() => {})
-      .finally(() => {
-        busyRef.current = false;
-      });
-  };
-
   return (
-    <label ref={labelRef} className="bb8-toggle">
-      <input
-        className="bb8-toggle__checkbox"
-        type="checkbox"
-        checked={isDark}
-        onChange={(e) => handleChange(e.target.checked ? "dark" : "light")}
-        aria-label="切换主题"
-      />
-      <div className="bb8-toggle__container">
-        <div className="bb8-toggle__scenery">
-          <div className="bb8-toggle__star"></div>
-          <div className="bb8-toggle__star"></div>
-          <div className="bb8-toggle__star"></div>
-          <div className="bb8-toggle__star"></div>
-          <div className="bb8-toggle__star"></div>
-          <div className="bb8-toggle__star"></div>
-          <div className="bb8-toggle__star"></div>
-          <div className="tatto-1"></div>
-          <div className="tatto-2"></div>
-          <div className="gomrassen"></div>
-          <div className="hermes"></div>
-          <div className="chenini"></div>
-          <div className="bb8-toggle__cloud"></div>
-          <div className="bb8-toggle__cloud"></div>
-          <div className="bb8-toggle__cloud"></div>
-        </div>
-        <div className="bb8">
-          <div className="bb8__head-container">
-            <div className="bb8__antenna"></div>
-            <div className="bb8__antenna"></div>
-            <div className="bb8__head"></div>
-          </div>
-          <div className="bb8__body"></div>
-        </div>
-        <div className="artificial__hidden">
-          <div className="bb8__shadow"></div>
-        </div>
-      </div>
+    <label className="theme-switch">
+      <span className="theme-switch__track">
+        <span className="theme-switch__sun" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <g fill="#ffd43b">
+              <circle r="5" cy="12" cx="12" />
+              <path d="m21 13h-1a1 1 0 0 1 0-2h1a1 1 0 0 1 0 2zm-17 0h-1a1 1 0 0 1 0-2h1a1 1 0 0 1 0 2zm13.66-5.66a1 1 0 0 1 -.66-.29 1 1 0 0 1 0-1.41l.71-.71a1 1 0 1 1 1.41 1.41l-.71.71a1 1 0 0 1 -.75.29zm-12.02 12.02a1 1 0 0 1 -.71-.29 1 1 0 0 1 0-1.41l.71-.66a1 1 0 0 1 1.41 1.41l-.71.71a1 1 0 0 1 -.7.24zm6.36-14.36a1 1 0 0 1 -1-1v-1a1 1 0 0 1 2 0v1a1 1 0 0 1 -1 1zm0 17a1 1 0 0 1 -1-1v-1a1 1 0 0 1 2 0v1a1 1 0 0 1 -1 1zm-5.66-14.66a1 1 0 0 1 -.7-.29l-.71-.71a1 1 0 0 1 1.41-1.41l.71.71a1 1 0 0 1 0 1.41 1 1 0 0 1 -.71.29zm12.02 12.02a1 1 0 0 1 -.7-.29l-.66-.71a1 1 0 0 1 1.36-1.36l.71.71a1 1 0 0 1 0 1.41 1 1 0 0 1 -.71.24z" />
+            </g>
+          </svg>
+        </span>
+        <span className="theme-switch__moon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
+            <path d="m223.5 32c-123.5 0-223.5 100.3-223.5 224s100 224 223.5 224c60.6 0 115.5-24.2 155.8-63.4 5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6-96.9 0-175.5-78.8-175.5-176 0-65.8 36-123.1 89.3-153.3 6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z" />
+          </svg>
+        </span>
+        <input
+          className="theme-switch__input"
+          type="checkbox"
+          checked={isDark}
+          onChange={(e) => setTheme(e.target.checked ? "dark" : "light")}
+          aria-label="切换主题"
+        />
+        <span className="theme-switch__slider" aria-hidden="true"></span>
+      </span>
     </label>
   );
 }

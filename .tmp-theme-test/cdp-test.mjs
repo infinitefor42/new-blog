@@ -1,7 +1,7 @@
 /**
  * 主题切换按钮的 CDP 行为测试（无第三方依赖，使用 Node 内置 fetch/WebSocket）
  * - 启动 headless Chrome，连上 DevTools 协议
- * - 用真实鼠标事件点击 BB-8 开关，逐帧采样 <html> class / 遮罩 / checkbox 状态
+ * - 用真实鼠标事件点击 sun/moon 开关，逐帧采样 <html> class / 遮罩 / checkbox 状态
  * - 关键帧截图，收集 console / 异常
  */
 import { spawn } from "node:child_process";
@@ -79,7 +79,7 @@ async function evaluate(expression, opts = {}) {
 
 async function waitForToggle() {
   for (let i = 0; i < 300; i++) {
-    const ok = await evaluate("!!document.querySelector('.bb8-toggle')");
+    const ok = await evaluate("!!document.querySelector('.theme-switch')");
     if (ok === true) return true;
     await sleep(300);
   }
@@ -122,7 +122,7 @@ const FRAME_RECORDER = (opts) => `(async () => {
   const o = ${JSON.stringify(opts)};
   const t0 = performance.now();
   const frames = [];
-  const checked = () => document.querySelector('.bb8-toggle__checkbox')?.checked;
+  const checked = () => document.querySelector('.theme-switch__input')?.checked;
   const overlays = () => [...document.body.children].filter(e => e.getAttribute('aria-hidden') === 'true' && e.tagName === 'DIV');
   const rec = () => {
     const ov = overlays();
@@ -226,7 +226,7 @@ async function main() {
 
   // 0. 初始状态 + 命中测试
   report.initial = await evaluate(`(() => {
-    const r = document.querySelector('.bb8-toggle').getBoundingClientRect();
+    const r = document.querySelector('.theme-switch').getBoundingClientRect();
     const cx = r.left + r.width/2, cy = r.top + r.height/2;
     const el = document.elementFromPoint(cx, cy);
     const rootStyles = getComputedStyle(document.documentElement);
@@ -234,10 +234,10 @@ async function main() {
       dark: document.documentElement.classList.contains('dark'),
       stored: localStorage.getItem('theme'),
       resolvedGuess: matchMedia('(prefers-color-scheme: dark)').matches ? 'system-dark' : 'system-light',
-      checked: document.querySelector('.bb8-toggle__checkbox').checked,
+      checked: document.querySelector('.theme-switch__input').checked,
       rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
       hitChain: (() => { const out=[]; let n=el; while(n && out.length<5){ out.push(n.tagName+'.'+(typeof n.className==='string'?n.className.split(' ').slice(0,2).join('.'):'')); n=n.parentElement; } return out; })(),
-      hitInsideToggle: !!el?.closest('.bb8-toggle'),
+      hitInsideToggle: !!el?.closest('.theme-switch'),
       colorScheme: rootStyles.colorScheme,
       bodyBg: getComputedStyle(document.body).backgroundColor,
       vh: innerHeight, vw: innerWidth,
@@ -256,7 +256,7 @@ async function main() {
   report.lightToDark = summarize(res.frames || []);
   await shot("02-after-dark");
   await sleep(400);
-  report.afterDark = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.bb8-toggle__checkbox').checked, bg: getComputedStyle(document.body).backgroundColor })`);
+  report.afterDark = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.theme-switch__input').checked, bg: getComputedStyle(document.body).backgroundColor })`);
 
   // 2. 暗 -> 亮：再点一次
   await mouseClick(cx, cy);
@@ -264,14 +264,14 @@ async function main() {
   report.darkToLight = summarize(res.frames || []);
   await shot("03-after-light");
   await sleep(400);
-  report.afterLight = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.bb8-toggle__checkbox').checked, bg: getComputedStyle(document.body).backgroundColor })`);
+  report.afterLight = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.theme-switch__input').checked, bg: getComputedStyle(document.body).backgroundColor })`);
 
   // 3. 快速连点两次（动画进行中再点一次）
   await mouseClick(cx, cy);
   await sleep(140);
   await mouseClick(cx, cy);
   await sleep(900);
-  report.doubleClick = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.bb8-toggle__checkbox').checked, overlays: [...document.body.children].filter(e=>e.getAttribute('aria-hidden')==='true').length })`);
+  report.doubleClick = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.theme-switch__input').checked, overlays: [...document.body.children].filter(e=>e.getAttribute('aria-hidden')==='true').length })`);
 
   // 4. 减少动态偏好：应立即切换
   await send("Emulation.setEmulatedMedia", {
@@ -280,14 +280,14 @@ async function main() {
   await sleep(120);
   await mouseClick(cx, cy);
   await sleep(120);
-  report.reducedMotion = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.bb8-toggle__checkbox').checked, overlays: [...document.body.children].filter(e=>e.getAttribute('aria-hidden')==='true').length })`);
+  report.reducedMotion = await evaluate(`({ dark: document.documentElement.classList.contains('dark'), stored: localStorage.getItem('theme'), checked: document.querySelector('.theme-switch__input').checked, overlays: [...document.body.children].filter(e=>e.getAttribute('aria-hidden')==='true').length })`);
   await send("Emulation.setEmulatedMedia", { features: [] });
 
   // 5. 键盘可达性：Tab 能否聚焦 + Space 切换
   report.keyboard = await evaluate(`(() => {
-    const input = document.querySelector('.bb8-toggle__checkbox');
+    const input = document.querySelector('.theme-switch__input');
     input.focus();
-    return { focused: document.activeElement === input, tabIndex: input.tabIndex, outline: getComputedStyle(document.querySelector('.bb8-toggle__container')).outlineStyle };
+    return { focused: document.activeElement === input, tabIndex: input.tabIndex, outline: getComputedStyle(document.querySelector('.theme-switch__slider')).outlineStyle };
   })()`);
 
   report.console = consoleLog.slice(0, 40);

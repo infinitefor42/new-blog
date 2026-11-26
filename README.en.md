@@ -63,7 +63,7 @@ my-new-blog/
 ### 🎨 Visuals & Theming
 
 - Rice-paper cream base `#F5EDE0` with an SVG noise texture, serif headings throughout, three tiers of glass cards
-- Dark mode `#121212` ink black with `#f5f0e8` rice white; the BB-8 switch reveals the new theme as a circle from its center, falling back to an instant swap when View Transitions is unsupported or reduced motion is preferred
+- Dark mode `#121212` ink black with `#f5f0e8` rice white; the sun/moon switch swaps themes instantly
 - Five accent colors (Ink / Cinnabar / Celadon / Indigo / Crimson) drive headings, hover states, and card borders, with both tiers meeting WCAG AA; theme persists with no first-paint flash
 
 ### 📝 Markdown

@@ -71,13 +71,22 @@ export function Hero() {
             </motion.p>
 
             <motion.div variants={itemVariants} className="mb-8">
-              <SplitText
-                text={siteConfig.name}
-                as="h1"
-                className="font-song text-2xl sm:text-3xl md:text-4xl font-bold text-brand tracking-wide leading-none transition-colors duration-300"
-                delay={0.3}
-                staggerChildren={0.08}
-              />
+              {/* 实心字 + 悬停主题色扫入（扫入层与底层同文字同排版，宽度 0→100% 裁剪显现） */}
+              <div className="hero-name">
+                <SplitText
+                  text={siteConfig.name}
+                  as="h1"
+                  className="font-song text-2xl sm:text-3xl md:text-4xl font-bold text-ink-black dark:text-rice-white tracking-wide leading-none transition-colors duration-300"
+                  delay={0.3}
+                  staggerChildren={0.08}
+                />
+                <span
+                  aria-hidden="true"
+                  className="hero-name__fill font-song text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide leading-none"
+                >
+                  {siteConfig.name}
+                </span>
+              </div>
             </motion.div>
 
             <motion.div variants={itemVariants} className="mb-6">
