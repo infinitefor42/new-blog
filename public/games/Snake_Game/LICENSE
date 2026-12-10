@@ -2,7 +2,7 @@ MIT License
 
 Copyright (c) 2026 INFINITE (caobowen.top)
 
-本目录下的贪吃蛇游戏（snake.c、snake.js、snake.wasm、index.html 及相关文件）
+本目录下的贪吃蛇游戏（index.html、core.js、app.js、renderer.js 及相关文件）
 由 AI 辅助生成，其著作权及全部权利归站点所有者所有，并按以下 MIT 许可证发布。
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

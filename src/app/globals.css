@@ -570,6 +570,81 @@ body > * {
   border-left-color: var(--color-warm-gray-dark);
 }
 
+/* 干掉 Tailwind Typography 默认给 blockquote 首尾段落自动加的英文弯引号
+   （中文行末自带引号时会渲染成两个引号） */
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none !important;
+}
+
+/* 折叠块（<details>/<summary>，用于长对话、长引文的展开收起） */
+.prose details {
+  border: 1px solid var(--color-warm-gray-light);
+  border-radius: 12px;
+  padding: 0.75em 1.25em;
+  margin-bottom: 1.5em;
+  background: rgba(25, 19, 15, 0.02);
+  overflow: hidden;
+}
+
+.dark .prose details {
+  border-color: var(--color-warm-gray-dark);
+  background: rgba(245, 240, 232, 0.03);
+}
+
+.prose summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-family: var(--font-song);
+  color: var(--color-ink-black);
+  padding: 0.35em 0;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  transition: opacity 0.2s ease;
+}
+
+.prose summary:hover {
+  opacity: 0.75;
+}
+
+.dark .prose summary {
+  color: var(--color-rice-white);
+}
+
+/* 自定义三角箭头，取代浏览器默认 marker */
+.prose summary::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.prose details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.prose details[open] > summary {
+  border-bottom: 1px dashed var(--color-warm-gray-light);
+  margin-bottom: 0.75em;
+  padding-bottom: 0.6em;
+}
+
+.dark .prose details[open] > summary {
+  border-bottom-color: var(--color-warm-gray-dark);
+}
+
+.prose details > p:last-child {
+  margin-bottom: 0;
+}
+
 .prose ul,
 .prose ol {
   margin-bottom: 1.5em;
