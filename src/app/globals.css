@@ -182,6 +182,17 @@ body > * {
   transform: translateY(-2px);
 }
 
+/* 悬浮位移已由外层 framer-motion 接管的场景（如首页三个无限主题卡）：
+   关闭玻璃卡自身的 CSS 位移，避免与 motion 的 y:-8 叠加成两段式晃动 */
+.glass-card--static:hover {
+  transform: none;
+}
+
+/* 首页项目卡与三个无限主题卡共用的折中圆角，避免覆盖其他 glass-card */
+.glass-card--landing {
+  border-radius: 20px;
+}
+
 /* 玻璃拟态变体 */
 .glass-card-subtle {
   background: rgba(255, 255, 255, 0.25);

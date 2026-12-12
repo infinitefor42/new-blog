@@ -23,6 +23,9 @@ export interface NavItem {
   children?: NavChild[];
 }
 
+/** 首页「三个无限」主题标识，与 lib/posts.ts 的自动归类规则一一对应 */
+export type ThemeSlug = "explore" | "create" | "possible";
+
 export const navItems: NavItem[] = [
   { label: "首页", href: "/" },
   {
@@ -114,6 +117,42 @@ export const siteConfig = {
         ],
       },
     ],
+  },
+
+  // 首页三张主题卡：三个词是一条递进链路（探索打开边界 → 创造填充边界 → 可能延展边界）
+  // href 前缀 /blog/themes/ 的会生成独立聚合页；创造直接指向本页项目作品区
+  themes: {
+    title: "三个无限",
+    subtitle: "向外走，向内造，向未来开",
+    items: [
+      {
+        slug: "explore",
+        name: "无限探索",
+        subtitle: "向外走，打破认知边界",
+        href: "/blog/themes/explore",
+        unit: "篇",
+      },
+      {
+        slug: "create",
+        name: "无限创造",
+        subtitle: "向内造，把想象变成现实",
+        href: "#projects",
+        unit: "个项目",
+      },
+      {
+        slug: "possible",
+        name: "无限可能",
+        subtitle: "向未来开，结果不被预设",
+        href: "/blog/themes/possible",
+        unit: "篇",
+      },
+    ] as {
+      slug: ThemeSlug;
+      name: string;
+      subtitle: string;
+      href: string;
+      unit: string;
+    }[],
   },
 
   giscus: {

@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import type { ThemeSlug } from "@/config/site";
 
 const postsDirectory = path.join(process.cwd(), "src", "posts");
 
@@ -251,6 +252,34 @@ export function getPostsByCategory(category: string): PostPreview[] {
 /** 获取某个标签下的所有文章 */
 export function getPostsByTag(tag: string): PostPreview[] {
   return getAllPosts().filter((post) => post.tags.includes(tag));
+}
+
+/**
+ * 「探索 / 可能」两个主题直接由文章聚合：
+ *   可能 = 标签含「随笔」（对未来的思考与态度）
+ *   探索 = 其余全部（数学、算法、技术笔记、项目记录：向认知边界走）
+ *
+ * 「创造」不在这里——它不是文章集合，而是项目作品本身（siteConfig.projects.cards），
+ * 首页那张卡直接指向项目区块，所以这里排除了 create。
+ */
+export type PostThemeSlug = Exclude<ThemeSlug, "create">;
+
+/** 随笔类文章（归属「无限可能」） */
+function isEssay(post: PostPreview): boolean {
+  return post.tags.includes("随笔");
+}
+
+/** 获取某个主题下的所有文章 */
+export function getPostsByTheme(theme: PostThemeSlug): PostPreview[] {
+  const posts = getAllPosts();
+  return theme === "possible" ? posts.filter(isEssay) : posts.filter((post) => !isEssay(post));
+}
+
+/** 统计各主题的文章数（构建期算好传给首页，客户端不重复实现归类规则） */
+export function getThemeCounts(): Record<PostThemeSlug, number> {
+  const posts = getAllPosts();
+  const possible = posts.filter(isEssay).length;
+  return { explore: posts.length - possible, possible };
 }
 
 /** 把 Markdown 正文转为可搜索的纯文本（丢弃代码块、公式、图片等噪音） */

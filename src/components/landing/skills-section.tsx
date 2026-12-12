@@ -50,7 +50,7 @@ export function SkillsSection() {
           <div className="mb-16 text-center">
             <motion.h2
               variants={cardVariants}
-              className="font-song text-4xl sm:text-5xl lg:text-6xl font-bold text-ink-black dark:text-rice-white mb-3"
+              className="font-song text-3xl sm:text-4xl lg:text-5xl font-bold text-ink-black dark:text-rice-white mb-3"
             >
               {siteConfig.skills.title}
             </motion.h2>

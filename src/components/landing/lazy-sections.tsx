@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { PostPreview } from "@/lib/posts";
+import type { ThemeSlug } from "@/config/site";
 
 // 懒加载非首屏组件（三个区块合并为一个 chunk）
 const LandingSections = dynamic(
@@ -16,9 +16,9 @@ const LandingSections = dynamic(
 );
 
 interface LazySectionsProps {
-  posts: PostPreview[];
+  themeCounts: Record<ThemeSlug, number>;
 }
 
-export function LazySections({ posts }: LazySectionsProps) {
-  return <LandingSections posts={posts} />;
+export function LazySections({ themeCounts }: LazySectionsProps) {
+  return <LandingSections themeCounts={themeCounts} />;
 }

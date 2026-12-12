@@ -15,7 +15,7 @@ export function ProjectsSection() {
   const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
-    <section className="py-24 lg:py-32 relative">
+    <section id="projects" className="py-24 lg:py-32 relative scroll-mt-24">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           ref={ref}
@@ -26,7 +26,7 @@ export function ProjectsSection() {
           <div className="text-center mb-16">
             <motion.h2
               variants={cardVariants}
-              className="font-song text-4xl sm:text-5xl lg:text-6xl font-bold text-ink-black dark:text-rice-white mb-3"
+              className="font-song text-3xl sm:text-4xl lg:text-5xl font-bold text-ink-black dark:text-rice-white mb-3"
             >
               {siteConfig.projects.title}
             </motion.h2>
@@ -42,18 +42,18 @@ export function ProjectsSection() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {siteConfig.projects.cards.map((project) => (
               <motion.article
                 key={project.name}
                 variants={cardVariants}
-                whileHover={{ y: -12, transition: { duration: 0.5, ease: appleEasing } }}
+                whileHover={{ y: -8, transition: { duration: 0.4, ease: appleEasing } }}
               >
                 <BorderGlow
-                  className="glass-card marquee-border overflow-hidden group cursor-pointer rounded-3xl"
+                  className="glass-card glass-card--static glass-card--landing marquee-border overflow-hidden group cursor-pointer rounded-[20px]"
                 >
                 {/* 图片区域 */}
-                <div className="relative h-48 sm:h-56 bg-gradient-to-br from-warm-gray/20 to-warm-gray/10 dark:from-warm-gray/10 dark:to-warm-gray/5 overflow-hidden">
+                <div className="relative h-40 sm:h-44 bg-gradient-to-br from-warm-gray/20 to-warm-gray/10 dark:from-warm-gray/10 dark:to-warm-gray/5 overflow-hidden">
                   <div className="absolute inset-0 flex items-center justify-center">
                     <span className="text-6xl opacity-20 group-hover:opacity-30 transition-opacity duration-500 select-none">
                       {project.emoji}
@@ -63,7 +63,7 @@ export function ProjectsSection() {
                 </div>
 
                 {/* 内容区域 */}
-                <div className="p-6 sm:p-8">
+                <div className="p-6">
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <h3 className="font-song text-xl font-bold text-ink-black dark:text-rice-white mb-1">

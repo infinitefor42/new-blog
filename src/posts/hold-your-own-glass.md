@@ -6,6 +6,7 @@ categories:
   - 笔记
 tags:
   - 随笔
+  - AI时代
 comments: true
 ---
 
