@@ -1,11 +1,12 @@
 ---
-title: 高等数学试题
+title: 高等数学试题集1
 date: 2026-03-28 11:21:42
 comments: true
 tags:
   - 高等数学
 categories:
   - 数学
+series: 高等数学试题集
 mathjax: true
 ---
 1.已知 $\lim\limits_{x \to -\infty} (4x + \sqrt{ax^2 - bx - 1}) = 1$，其中 $a > 0$，求 $a$ 和 $b$ 的值。
@@ -21,7 +22,8 @@ $$\lim\limits_{x \to 0^+} \frac{\displaystyle\int_0^{x^2} dt \int_x^{\sqrt{t}} f
 
 ## 参考解答
 
-### 第 1 题
+<details>
+<summary>第 1 题 · 求 a、b 的值</summary>
 
 令 $t = -x$（$t \to +\infty$），原式变为：
 $$\lim\limits_{t \to +\infty} \left( \sqrt{at^2 + bt - 1} - 4t \right) = 1$$
@@ -38,7 +40,10 @@ $$\lim\limits_{t \to +\infty} \frac{bt - 1}{\sqrt{16t^2 + bt - 1} + 4t} = \frac{
 
 $$\boxed{a = 16, \quad b = 8}$$
 
-### 第 2 题
+</details>
+
+<details>
+<summary>第 2 题 · 第二类间断点的个数</summary>
 
 函数的间断点为分母为零处：$x = -1,\ 0,\ 1$。
 
@@ -48,7 +53,10 @@ $$\boxed{a = 16, \quad b = 8}$$
 
 **2** 个
 
-### 第 3 题
+</details>
+
+<details>
+<summary>第 3 题 · 沿内法线方向的方向导数</summary>
 
 计算偏导数：
 $$\frac{\partial z}{\partial x} = -\frac{2x}{a^2}, \quad \frac{\partial z}{\partial y} = -\frac{2y}{b^2}$$
@@ -64,7 +72,10 @@ $$\frac{\partial z}{\partial \vec{n}} = \left(-\frac{\sqrt{2}}{a}, -\frac{\sqrt{
 
 $$\boxed{\frac{\partial z}{\partial \vec{n}} = \frac{\sqrt{2(a^2+b^2)}}{ab}}$$
 
-### 第 4 题
+</details>
+
+<details>
+<summary>第 4 题 · 二重积分型极限</summary>
 
 **第一步：处理分母（等价无穷小）。**
 
@@ -96,3 +107,5 @@ $$\int_0^{x^2} f(t, x)\,dt = \int_0^{x^2} \big(3t + 2x + o(x)\big)\,dt = \frac{3
 $$\lim\limits_{x \to 0^+} \frac{-\left(\frac{3}{2}x^4 + 2x^3 + o(x^3)\right)}{x^3} = \lim\limits_{x \to 0^+} \left(-\frac{3}{2}x - 2\right) = -2$$
 
 $$\boxed{-2}$$
+
+</details>

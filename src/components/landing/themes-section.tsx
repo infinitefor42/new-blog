@@ -136,7 +136,7 @@ export function ThemesSection({ counts }: ThemesSectionProps) {
                 active:scale-[0.98]"
               style={{ transitionTimingFunction: `cubic-bezier(${appleEasing.join(",")})` }}
             >
-              浏览全部文章
+              浏览最新文章
               <FiArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </motion.div>

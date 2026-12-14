@@ -26,6 +26,29 @@ export interface NavItem {
 /** 首页「三个无限」主题标识，与 lib/posts.ts 的自动归类规则一一对应 */
 export type ThemeSlug = "explore" | "create" | "possible";
 
+/** 专题页里的一个系列：文章通过 frontmatter 的 `series` 字段归入 */
+export interface SeriesConfig {
+  /** 必须与文章 frontmatter 的 series 完全一致 */
+  name: string;
+  /** 可选的一句话说明（当前专题页不展示，留作备用） */
+  desc?: string;
+}
+
+/**
+ * 专题页：把同一科目下的多个系列归到一起。
+ * 标签云里点「tag」对应的标签会直接进入本页，而不是扁平的标签列表。
+ */
+export interface SubjectConfig {
+  slug: string;
+  /** 归属标签：文章打上这个标签才算进入本专题 */
+  tag: string;
+  title: string;
+  subtitle: string;
+  /** 专题页顶部的一句话说明（可选）；留空则不显示该段 */
+  desc?: string;
+  series: SeriesConfig[];
+}
+
 export const navItems: NavItem[] = [
   { label: "首页", href: "/" },
   {
@@ -122,7 +145,7 @@ export const siteConfig = {
   // 首页三张主题卡：三个词是一条递进链路（探索打开边界 → 创造填充边界 → 可能延展边界）
   // href 前缀 /blog/themes/ 的会生成独立聚合页；创造直接指向本页项目作品区
   themes: {
-    title: "三个无限",
+    title: "一条路，三个方向",
     subtitle: "向外走，向内造，向未来开",
     items: [
       {
@@ -154,6 +177,21 @@ export const siteConfig = {
       unit: string;
     }[],
   },
+
+  // 专题页：一个科目下挂多个系列，系列靠文章 frontmatter 的 series 字段归入
+  // 新增科目只需在这里加一条 + 给文章加 series，页面会自动生成
+  subjects: [
+    {
+      slug: "advanced-math",
+      tag: "高等数学",
+      title: "高等数学",
+      subtitle: "知识点与题目，各成一个系列",
+      series: [
+        { name: "高数锦囊" },
+        { name: "高等数学试题集" },
+      ],
+    },
+  ] as SubjectConfig[],
 
   giscus: {
     repo: "infinitefor42/new-blog",

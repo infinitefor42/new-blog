@@ -1,4 +1,5 @@
 import { getAllPosts, getAllCategories, getAllTags } from "@/lib/posts";
+import { siteConfig } from "@/config/site";
 import type { MetadataRoute } from "next";
 
 const BASE_URL = "https://caobowen.top";
@@ -29,6 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date().toISOString().split("T")[0],
     changeFrequency: "weekly" as const,
     priority: 0.5,
+  }));
+
+  const subjectEntries = siteConfig.subjects.map((subject) => ({
+    url: `${BASE_URL}/blog/subjects/${subject.slug}`,
+    lastModified: new Date().toISOString().split("T")[0],
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
   }));
 
   return [
@@ -71,5 +79,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...postEntries,
     ...categoryEntries,
     ...tagEntries,
+    ...subjectEntries,
   ];
 }

@@ -129,6 +129,13 @@
 /* ========================================
    基础样式
    ======================================== */
+/* 防横向滚动：必须在 html 上也声明一次。
+   移动端 Safari / 微信 webview 中，body 的 overflow-x 不会阻止 html 层滚动，
+   只写在 body 上时文章页仍可左右滑动。 */
+html {
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -244,6 +251,14 @@ body > * {
   max-width: 65ch;
   line-height: 1.7;
   font-family: var(--font-sans);
+  min-width: 0;
+  /* 长 URL、连续英文、裸链接不撑破版心 */
+  overflow-wrap: break-word;
+  word-break: break-word;
+  /* 最后一道防线：万一还有元素比版心宽（超宽表格、未设 max-width 的内联 SVG），
+     就地裁掉，绝不把整页撑出横向滚动。clip 不建立滚动容器，
+     不影响内部 .table-wrapper / pre / katex 自己的横向滚动 */
+  overflow-x: clip;
 }
 
 .prose h1,
@@ -387,6 +402,8 @@ body > * {
   margin-bottom: 2em;
   border-radius: 12px;
   border: 1px solid rgba(25, 19, 15, 0.08);
+  max-width: 100%;
+  min-width: 0;
 }
 
 .dark .prose .table-wrapper {
@@ -394,7 +411,11 @@ body > * {
 }
 
 .prose table {
-  width: 100%;
+  /* 关键：不能用 width: 100%。配合 white-space: nowrap 时，表格会被压到容器宽度，
+     而单元格内容无法换行，会直接溢穿单元格和卡片，.table-wrapper 反而没有可滚动的宽度。
+     改为「宽度由内容决定、至少撑满容器」，超宽时由 .table-wrapper 横向滚动。 */
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 0.9em;
   white-space: nowrap;
@@ -521,6 +542,17 @@ body > * {
   .prose td {
     padding: 0.5em 0.6em;
   }
+}
+
+/* 文章内嵌的示意图 / 媒体兜底：内联 SVG（多写在 <div align="center"> 里）、
+   iframe、video 一律不超过版心。刻意不写全局 .prose svg ——
+   KaTeX 用 SVG 渲染伸缩括号等符号，加 height: auto 会破坏其尺寸计算。 */
+.prose [align="center"] > svg,
+.prose figure > svg,
+.prose iframe,
+.prose video {
+  max-width: 100%;
+  height: auto;
 }
 
 .prose img {

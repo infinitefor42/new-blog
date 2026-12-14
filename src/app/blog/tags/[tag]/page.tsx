@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
 import { PageHeader } from "@/components/blog/page-header";
-import { PostGrid } from "@/components/blog/post-grid";
+import { SeriesList } from "@/components/blog/series-list";
 import { getAllTags, getPostsByTag, assertUrlSafeParams } from "@/lib/posts";
 
 export function generateStaticParams() {
@@ -43,7 +43,15 @@ export default async function TagPage({
 
       <PageHeader title={tagName} subtitle={`${posts.length} 篇文章`} />
 
-      <PostGrid posts={posts} emptyText="该标签下暂无文章" />
+      {posts.length > 0 ? (
+        <div className="mx-auto max-w-3xl">
+          <SeriesList posts={posts} />
+        </div>
+      ) : (
+        <p className="text-center text-sm text-ink-gray/50 dark:text-rice-white-dim/45">
+          该标签下暂无文章
+        </p>
+      )}
     </>
   );
 }

@@ -116,6 +116,38 @@ export function ProjectsSection() {
                 </BorderGlow>
               </motion.article>
             ))}
+
+            {/* 未完待续：占住「第三件作品」的位置，做成虚线的空槽位而不是卡片，
+                以后真项目上线时直接把它替换掉即可 */}
+            <motion.div variants={cardVariants} className="md:col-span-2">
+              <div
+                className="flex flex-col items-center gap-4 rounded-[20px] border border-dashed
+                  border-warm-gray/50 px-6 py-7 text-center
+                  dark:border-warm-gray-dark/50
+                  sm:flex-row sm:gap-5 sm:text-left"
+              >
+                <span className="select-none text-2xl opacity-25">✨</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline justify-center gap-x-2 sm:justify-start">
+                    <h3 className="font-song text-lg font-bold text-ink-black/55 dark:text-rice-white/50">
+                      未完待续
+                    </h3>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-gray/35 dark:text-rice-white-dim/30">
+                      To be continued
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-sm text-ink-gray/50 dark:text-rice-white-dim/45">
+                    下一件作品正在打磨中，敬请期待
+                  </p>
+                </div>
+                <span
+                  className="shrink-0 rounded-full border border-warm-gray/50 px-3 py-1 text-xs
+                    text-ink-gray/45 dark:border-warm-gray-dark/50 dark:text-rice-white-dim/40"
+                >
+                  Coming soon
+                </span>
+              </div>
+            </motion.div>
           </div>
         </motion.div>
       </div>

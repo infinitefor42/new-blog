@@ -12,6 +12,8 @@ export interface PostPreview {
   date: string;
   tags: string[];
   categories: string[];
+  /** 所属系列（frontmatter 的 series 字段），专题页按它分组 */
+  series?: string;
   excerpt: string;
   readingTime: number;
 }
@@ -92,6 +94,7 @@ export function getAllPosts(): PostPreview[] {
           : "1970-01-01",
         tags,
         categories,
+        series: data.series ? String(data.series) : undefined,
         excerpt: generateExcerpt(content),
         readingTime: estimateReadingTime(content),
       } satisfies PostPreview,
@@ -252,6 +255,16 @@ export function getPostsByCategory(category: string): PostPreview[] {
 /** 获取某个标签下的所有文章 */
 export function getPostsByTag(tag: string): PostPreview[] {
   return getAllPosts().filter((post) => post.tags.includes(tag));
+}
+
+/**
+ * 获取某个系列（frontmatter 的 series 字段）下的文章。
+ * 按发布时间正序返回——系列是顺着写的，01 在 02 前面。
+ */
+export function getPostsBySeries(series: string): PostPreview[] {
+  return getAllPosts()
+    .filter((post) => post.series === series)
+    .reverse();
 }
 
 /**

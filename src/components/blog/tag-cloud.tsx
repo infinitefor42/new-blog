@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { FiTag } from "react-icons/fi";
 import { appleEasing } from "@/lib/animations";
+import { siteConfig } from "@/config/site";
 
 interface TagCloudProps {
   tags: string[];
@@ -65,6 +66,9 @@ export function TagCloud({ tags, counts }: TagCloudProps) {
     >
       {shuffled.map((tag) => {
         const count = counts[tag] ?? 0;
+        // 命中专题配置的标签直接进专题页（分组视图），其余走扁平的标签列表
+        const subjectSlug = siteConfig.subjects.find((item) => item.tag === tag)?.slug;
+        const href = subjectSlug ? `/blog/subjects/${subjectSlug}` : `/blog/tags/${tag}`;
         // r0: 垂直错落偏移  r1: 悬浮周期  r2: 悬浮相位  r3: 悬浮幅度
         const [r0, r1, r2, r3] = seededValues(tag, 4);
         const offsetY = Math.round(r0 * 28 - 14); // -14px ~ +14px
@@ -82,7 +86,7 @@ export function TagCloud({ tags, counts }: TagCloudProps) {
             style={{ marginTop: `${offsetY}px` }}
           >
             <Link
-              href={`/blog/tags/${tag}`}
+              href={href}
               className={`tag-cloud-item glass-card inline-flex items-baseline gap-2 rounded-full px-4 py-2
                 font-song font-semibold text-ink-black dark:text-rice-white
                 transition-colors duration-300 hover:shadow-lg hover:text-brand dark:hover:text-brand
