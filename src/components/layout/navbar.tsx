@@ -187,12 +187,32 @@ export function Navbar() {
                           }
                         : undefined
                     }
+                    // 键盘焦点移出整组（父项 + 子菜单）时收起，
+                    // 覆盖「纯键盘操作没有 mouseleave」的情况
+                    onBlur={(e) => {
+                      if (
+                        children &&
+                        !e.currentTarget.contains(e.relatedTarget as Node | null)
+                      ) {
+                        setOpenDropdown(null);
+                      }
+                    }}
                   >
                     <Link
                       href={item.href}
                       aria-haspopup={children ? "true" : undefined}
                       aria-expanded={children ? open : undefined}
                       onClick={() => setOpenDropdown(null)}
+                      // 键盘 Tab 聚焦时展开子菜单，保证键盘用户也能到达二级入口。
+                      // 用 :focus-visible 区分键盘与鼠标/触摸，避免点按跳转时多弹一层
+                      onFocus={(e) => {
+                        if (
+                          children &&
+                          e.currentTarget.matches(":focus-visible")
+                        ) {
+                          setOpenDropdown(item.href);
+                        }
+                      }}
                       className={`relative inline-flex items-center gap-1 px-3 lg:px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-full
                         ${
                           active

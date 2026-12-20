@@ -10,24 +10,29 @@ import { BorderGlow } from "@/components/common/border-glow";
 interface BlogCardProps {
   post: PostPreview;
   index: number;
+  /** 构建期格式化好的日期文本（避免客户端 toLocaleDateString 造成水合不一致） */
+  dateLabel: string;
 }
 
-export function BlogCard({ post, index }: BlogCardProps) {
+export function BlogCard({ post, index, dateLabel }: BlogCardProps) {
   return (
     <motion.article
-      layout
-      layoutId={post.slug}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10, scale: 0.95 }}
       transition={{
-        layout: { duration: 0.4, ease: appleEasing },
         opacity: { duration: 0.3, delay: index * 0.05 },
         y: { duration: 0.4, delay: index * 0.05, ease: appleEasing },
       }}
       className="group"
     >
-      <Link href={`/blog/${post.slug}`}>
+      <Link
+        href={`/blog/${post.slug}`}
+        className="block h-full rounded-3xl
+          focus-visible:outline-none focus-visible:ring-2
+          focus-visible:ring-ink-black/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-bg
+          dark:focus-visible:ring-rice-white/40 dark:focus-visible:ring-offset-ink-deep"
+      >
         <BorderGlow
           className="glass-card overflow-hidden h-full rounded-3xl"
         >
@@ -42,7 +47,7 @@ export function BlogCard({ post, index }: BlogCardProps) {
                 key={tag}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs
                   bg-ink-black/[0.04] dark:bg-rice-white/[0.06]
-                  text-ink-gray/70 dark:text-rice-white-dim/70"
+                  text-ink-gray/80 dark:text-rice-white-dim/80"
               >
                 <FiTag className="w-3 h-3" />
                 {tag}
@@ -51,7 +56,7 @@ export function BlogCard({ post, index }: BlogCardProps) {
           </div>
 
           {/* 分类 */}
-          <span className="text-xs text-warm-gray-dark dark:text-warm-gray tracking-wider uppercase mb-2 block">
+          <span className="text-xs text-ink-gray/70 dark:text-rice-white-dim/70 tracking-wider uppercase mb-2 block">
             {post.categories.join(" / ")}
           </span>
 
@@ -62,15 +67,15 @@ export function BlogCard({ post, index }: BlogCardProps) {
           </h2>
 
           {/* 摘要 */}
-          <p className="text-ink-gray/70 dark:text-rice-white-dim/70 text-sm sm:text-base mb-6 line-clamp-2">
+          <p className="text-ink-gray/80 dark:text-rice-white-dim/80 text-sm sm:text-base mb-6 line-clamp-2">
             {post.excerpt}
           </p>
 
           {/* 元信息 */}
-          <div className="flex items-center gap-4 text-sm text-ink-gray/50 dark:text-rice-white-dim/50">
+          <div className="flex items-center gap-4 text-sm text-ink-gray/70 dark:text-rice-white-dim/70">
             <span className="flex items-center gap-1.5">
               <FiCalendar className="w-4 h-4" />
-              {new Date(post.date).toLocaleDateString("zh-CN", { year: "numeric", month: "short", day: "numeric" })}
+              {dateLabel}
             </span>
             <span className="flex items-center gap-1.5">
               <FiClock className="w-4 h-4" />

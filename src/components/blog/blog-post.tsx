@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { FiArrowLeft, FiCalendar, FiClock, FiExternalLink } from "react-icons/fi";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -14,10 +11,12 @@ import type { PostMeta } from "@/lib/posts";
 import { GiscusComments } from "./giscus-comments";
 import { ReadingProgress } from "./reading-progress";
 import { TableOfContents } from "./table-of-contents";
+import { PostShell } from "./post-shell";
 import { BackToTop } from "@/components/common/back-to-top";
-import { Children, isValidElement, useMemo } from "react";
+import { Children, isValidElement } from "react";
 import { createHeadingIdGenerator } from "@/lib/slugify";
 import { CodeBlock } from "@/components/common/code-block";
+import { formatDate } from "@/lib/format";
 
 interface BlogPostProps {
   post: PostMeta;
@@ -40,16 +39,23 @@ function isExternal(href: string): boolean {
   return href.startsWith("http://") || href.startsWith("https://");
 }
 
-/** 判断段落内容是否只由一张图片（figure）构成 */
+/**
+ * 判断段落内容是否只由一张图片构成。
+ * react-markdown 会把 ![alt](src) 解析为 <p><img/></p>，其中 img 对应
+ * components 里的 img 渲染器（返回 <figure>）。若此时仍输出 <p>，就会产生
+ * <p><figure> 的非法嵌套导致 hydration 错误。
+ * 因此这里比较的是「渲染前」的子元素类型（img 函数引用 / 原生 "img" 字符串），
+ * 而非渲染后的 "figure"。
+ */
 function isFigureOnly(children: React.ReactNode): boolean {
   const arr = Children.toArray(children).filter(
     (c) => !(typeof c === "string" && c.trim() === "")
   );
-  return (
-    arr.length === 1 &&
-    isValidElement(arr[0]) &&
-    arr[0].type === "figure"
-  );
+  if (arr.length !== 1 || !isValidElement(arr[0])) return false;
+  const t = arr[0].type as unknown;
+  // react-markdown 里 image 节点会被映射到 components.img（箭头函数，
+  // 其 name 会被推断为 "img"）；在未自定义 img 时则是原生字符串 "img"。
+  return t === "img" || (typeof t === "function" && t.name === "img");
 }
 
 /** 自定义 Markdown 渲染组件（工厂模式：每篇文章独立的标题 ID 生成器，保证重名标题锚点唯一且与 TOC 一致） */
@@ -57,7 +63,7 @@ function createMarkdownComponents(): Components {
   const headingId = createHeadingIdGenerator();
 
   const components: Components = {
-  code({ className, children, ...props }) {
+  code({ className, children, node: _node, ...props }) {
     const isInline = !className;
     if (isInline) {
       return (
@@ -76,7 +82,7 @@ function createMarkdownComponents(): Components {
       />
     );
   },
-  img({ src, alt, ...props }) {
+  img({ src, alt, node: _node, ...props }) {
     return (
       <figure>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -91,7 +97,7 @@ function createMarkdownComponents(): Components {
       </figure>
     );
   },
-  p({ children, ...props }) {
+  p({ children, node: _node, ...props }) {
     // 图片段落：react-markdown 会把 ![alt](src) 包进 <p>，
     // 若直接输出 <p><figure> 会触发非法嵌套导致 hydration 错误，
     // 这里改为直接渲染 figure。
@@ -100,7 +106,7 @@ function createMarkdownComponents(): Components {
     }
     return <p {...props}>{children}</p>;
   },
-  a: ({ href, children, ...props }) => {
+  a: ({ href, children, node: _node, ...props }) => {
     const url = href || "";
 
     if (url === "/memory-tree") {
@@ -164,18 +170,23 @@ function createMarkdownComponents(): Components {
       </Link>
     );
   },
-  table({ children, ...props }) {
+  // 互动 iframe 的高度由子页面脚本在加载后自适应改写，
+  // 与 SSR 输出的初始 height 不同属预期行为，需抑制 hydration 属性告警
+  iframe({ node: _node, ...props }) {
+    return <iframe suppressHydrationWarning {...props} />;
+  },
+  table({ children, node: _node, ...props }) {
     return (
       <div className="table-wrapper">
         <table {...props}>{children}</table>
       </div>
     );
   },
-  h2({ children, ...props }) {
+  h2({ children, node: _node, ...props }) {
     const text = extractText(children);
     return <h2 id={headingId(text)} {...props}>{children}</h2>;
   },
-  h3({ children, ...props }) {
+  h3({ children, node: _node, ...props }) {
     const text = extractText(children);
     return <h3 id={headingId(text)} {...props}>{children}</h3>;
   },
@@ -184,24 +195,24 @@ function createMarkdownComponents(): Components {
   return components;
 }
 
+/**
+ * 文章详情（服务端组件）。
+ *
+ * 正文 Markdown 在构建期就渲染成 HTML 写进静态产物，
+ * 客户端只需水合目录/进度条/评论/返回顶部这些交互组件，
+ * 不再把 react-markdown + remark/rehype + KaTeX 解析链路打进文章页 chunk。
+ * 入场动画交给 PostShell（客户端组件），正文作为 children 传入。
+ */
 export function BlogPost({ post }: BlogPostProps) {
-  // 每篇文章一份渲染组件（内含独立的标题 ID 生成器，slug 变化时重置）
-  const components = useMemo(
-    () => createMarkdownComponents(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- post.slug 作为重置信号
-    [post.slug]
-  );
+  // 每篇文章一份渲染组件（内含独立的标题 ID 生成器，保证重名标题锚点唯一）
+  const components = createMarkdownComponents();
 
   return (
     <article className="max-w-3xl mx-auto">
       <ReadingProgress />
       <TableOfContents markdown={post.content} />
       <BackToTop />
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
+      <PostShell>
         <Link
           href="/blog"
           className="inline-flex items-center gap-2 text-ink-gray dark:text-rice-white-dim
@@ -218,11 +229,7 @@ export function BlogPost({ post }: BlogPostProps) {
           <div className="flex items-center gap-4 text-ink-gray dark:text-rice-white-dim">
             <span className="flex items-center gap-1.5">
               <FiCalendar className="w-4 h-4" />
-              {new Date(post.date).toLocaleDateString("zh-CN", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+              {formatDate(post.date)}
             </span>
             <span className="flex items-center gap-1.5">
               <FiClock className="w-4 h-4" />
@@ -244,7 +251,7 @@ export function BlogPost({ post }: BlogPostProps) {
         </div>
 
         <GiscusComments />
-      </motion.div>
+      </PostShell>
     </article>
   );
 }

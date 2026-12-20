@@ -77,7 +77,8 @@ export function ThemesSection({ counts }: ThemesSectionProps) {
                       focus-visible:ring-ink-black/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-bg
                       dark:focus-visible:ring-rice-white/40 dark:focus-visible:ring-offset-ink-deep"
                   >
-                    <BorderGlow className="h-full rounded-[20px]">
+                    {/* marquee-border：与项目卡片一致的暗色流动描边（亮弧循环绕行，联动主题色） */}
+                    <BorderGlow className="marquee-border h-full rounded-[20px]">
                       <div className="glass-card glass-card--static glass-card--landing flex h-full flex-col p-6">
                         <div className="flex items-center justify-between font-mono text-xs text-ink-gray/60 dark:text-rice-white-dim/60">
                           <span>{String(index + 1).padStart(2, "0")}</span>

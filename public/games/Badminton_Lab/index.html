@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>羽毛球规则互动实验室</title>
+<style>
+:root{
+  --accent:#C47C6A;
+  --paper:#F5EDE0;
+  --card:#FBF7F0;
+  --card-solid:#FFFDF9;
+  --court-bg:#FAF4EA;
+  --ink:#19130f;
+  --muted:#6f6358;
+  --line:rgba(25,19,15,.12);
+  --line-strong:rgba(25,19,15,.26);
+  --ring:rgba(25,19,15,.04);
+  --track:rgba(25,19,15,.06);
+  --b:#3F7A66;
+  --b-deep:#2C5A4A;
+  --b-soft:rgba(63,122,102,.12);
+  --on-b:#fff;
+  --red:#B23A2E;
+  --red-soft:rgba(178,58,46,.10);
+  --amber:#B7791F;
+  --amber-soft:rgba(183,121,31,.12);
+  --net:#3F7A66;
+  --hl1:#F3B7A2;
+  --hl2:#A6DDC7;
+  --a:var(--accent);
+  --a-deep:color-mix(in srgb, var(--a) 70%, #19130f);
+  --a-soft:color-mix(in srgb, var(--a) 14%, transparent);
+  --on-a:#fff;
+  --fig-bg:#FBF7F0;
+}
+.dark{
+  --paper:#121212;
+  --card:rgba(255,255,255,.035);
+  --card-solid:#1D1916;
+  --court-bg:#1B1714;
+  --ink:#F2ECE3;
+  --muted:#A99D90;
+  --line:rgba(245,240,232,.13);
+  --line-strong:rgba(245,240,232,.28);
+  --ring:rgba(255,255,255,.05);
+  --track:rgba(255,255,255,.07);
+  --b:#6FB39A;
+  --b-deep:#95CEB8;
+  --b-soft:rgba(111,179,154,.16);
+  --on-b:#10201a;
+  --red:#E07A6E;
+  --red-soft:rgba(224,122,110,.14);
+  --amber:#E0A45A;
+  --amber-soft:rgba(224,164,90,.14);
+  --net:#6FB39A;
+  --a-deep:color-mix(in srgb, var(--a) 80%, #ffffff);
+  --a-soft:color-mix(in srgb, var(--a) 24%, transparent);
+  --on-a:#1a130f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:transparent;
+  color:var(--ink);
+  font:14px/1.7 "Geist","Inter","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body.standalone{background:var(--paper);padding:28px 18px 40px}
+.wrap{max-width:860px;margin:0 auto}
+.part{margin:0 0 26px}
+.part:last-child{margin-bottom:0}
+.part-title{display:none;font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;color:var(--ink)}
+.part-desc{display:none;margin:0 0 16px;color:var(--muted);font-size:13.5px}
+body.standalone .part-title,body.standalone .part-desc{display:block}
+
+/* ---------- common controls ---------- */
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--track);border-radius:12px;padding:4px;gap:4px}
+.tabs button{border:0;background:transparent;font:inherit;font-weight:700;font-size:13.5px;padding:9px 0;border-radius:9px;color:var(--muted);cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--card-solid);color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
+.btn{border:0;font:inherit;font-weight:700;font-size:13.5px;padding:11px 10px;border-radius:12px;cursor:pointer;transition:transform .08s,box-shadow .18s,opacity .18s,background .2s}
+.btn:active{transform:translateY(1px)}
+.btn.a{background:var(--a);color:var(--on-a)}
+.btn.b{background:var(--b);color:var(--on-b)}
+.btn.ghost{background:var(--card-solid);border:1px solid var(--line);color:var(--ink)}
+.btn.wide{grid-column:1/-1;background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.tabs button:focus-visible,.opt:focus-visible{outline:2px solid var(--a-deep);outline-offset:2px}
+
+/* ---------- simulator ---------- */
+.sim{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{display:grid;gap:12px}
+.board{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.team{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:11px 12px 9px;transition:.25s;min-width:0}
+.team.serving{border-color:var(--a);box-shadow:0 10px 22px -20px var(--a)}
+.team.b.serving{border-color:var(--b);box-shadow:0 10px 22px -20px var(--b)}
+.team .nm{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.team .nm .dot{width:8px;height:8px;border-radius:50%;background:var(--line-strong);flex:0 0 auto}
+.team.a.serving .nm .dot{background:var(--a);box-shadow:0 0 0 3px var(--a-soft)}
+.team.b.serving .nm .dot{background:var(--b);box-shadow:0 0 0 3px var(--b-soft)}
+.team .nm .who{font-size:11px;font-weight:600;color:var(--muted);opacity:.85}
+.team .val{font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.team.a .val{color:var(--a-deep)}
+.team.b .val{color:var(--b-deep)}
+.serve-chip{position:absolute;top:9px;right:9px;font-size:10px;font-weight:800;letter-spacing:.04em;background:var(--a);color:var(--on-a);border-radius:999px;padding:2px 8px;opacity:0;transform:translateY(-2px);transition:.2s}
+.team.b .serve-chip{background:var(--b);color:var(--on-b)}
+.team.serving .serve-chip{opacity:1;transform:none}
+.colon{font-size:26px;font-weight:800;color:var(--line-strong);padding-top:26px}
+.games{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--muted)}
+.games b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout{background:var(--ink);color:rgba(245,240,232,.82);border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.72;min-height:96px}
+.dark .readout{background:#0d0b09;border:1px solid var(--line)}
+.readout b{color:#fff}
+.readout .hl{color:var(--hl1);font-weight:700}
+.readout .hl2{color:var(--hl2);font-weight:700}
+
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 11px 7px;min-width:0}
+.stage svg{width:100%;height:auto;max-height:540px;display:block;margin:0 auto}
+.legend-row{display:flex;flex-wrap:wrap;gap:5px 13px;justify-content:center;font-size:11px;color:var(--muted);padding:7px 0 2px;border-top:1px dashed var(--line);margin-top:5px}
+.legend{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+
+/* ---------- svg classes ---------- */
+.s-bg{fill:var(--court-bg)}
+.s-out{fill:var(--amber-soft)}
+.s-srv{fill:var(--a-soft)}
+.s-srv-off{fill:var(--ring)}
+.s-line{stroke:var(--ink);stroke-opacity:.5;fill:none}
+.s-net{stroke:var(--net);fill:none;stroke-linecap:round}
+.s-netfill{fill:var(--net)}
+.s-txt{fill:var(--muted);font-family:inherit}
+.s-txt-ink{fill:var(--ink);font-family:inherit}
+.s-txt-a{fill:var(--a-deep);font-family:inherit}
+.s-txt-b{fill:var(--b-deep);font-family:inherit}
+.serve-path{fill:none;stroke:var(--a-deep);stroke-width:2.3;stroke-dasharray:6 5}
+.mk-a{fill:var(--a-deep)}
+.tok-a{fill:var(--a)}
+.tok-b{fill:var(--b)}
+.tok-ring-a{fill:none;stroke:var(--a);stroke-width:2}
+.tok-ring-b{fill:none;stroke:var(--b);stroke-width:2}
+.tok-txt{font-weight:800;text-anchor:middle;font-family:inherit}
+.tok-txt-a{fill:var(--on-a)}
+.tok-txt-b{fill:var(--on-b)}
+
+/* ---------- order demo ---------- */
+.order-wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+.order-side{display:grid;gap:10px;min-width:0}
+.ord-ring{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 7px;overflow-x:auto;scrollbar-width:none}
+.ord-ring::-webkit-scrollbar{display:none}
+.ord-node{display:flex;flex-direction:column;align-items:center;gap:1px;flex:0 0 auto;min-width:42px;padding:5px 6px;border-radius:11px;border:1.5px solid var(--line);background:var(--card-solid);color:var(--muted);font-size:12.5px;font-weight:750;line-height:1.2;transition:.2s}
+.ord-node small{font-size:9.5px;font-weight:600;color:var(--muted);opacity:.8}
+.ord-node.now{background:var(--a);border-color:var(--a);color:var(--on-a);transform:translateY(-1px)}
+.ord-node.now small{color:inherit;opacity:.85}
+.ord-node.done{background:var(--a-soft);border-color:var(--a);color:var(--a-deep)}
+.ord-arrow{color:var(--muted);font-weight:800;font-size:13px}
+.ord-arrow.hot{color:var(--a-deep)}
+.ord-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 2px}
+.ord-cap b{color:var(--ink)}
+.order-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ofact{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:6px 10px;min-width:0}
+.ofact span{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+.ofact b{font-size:13px;color:var(--ink)}
+.ofact.hi{background:var(--a-soft);border-color:transparent}
+.ofact.hi b{color:var(--a-deep)}
+.ofact.warm{background:var(--b-soft);border-color:transparent}
+.ofact.warm b{color:var(--b-deep)}
+.ord-msg{background:var(--ink);color:rgba(245,240,232,.82);border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.72;min-height:88px}
+.dark .ord-msg{background:#0d0b09;border:1px solid var(--line)}
+.ord-msg b{color:#fff}
+.ord-msg .hl{color:var(--hl1);font-weight:700}
+.ord-msg .hl2{color:var(--hl2);font-weight:700}
+.ord-ctl{display:flex;flex-wrap:wrap;gap:7px}
+.ord-ctl .btn{padding:9px 10px;font-size:12.5px;flex:1 1 auto}
+
+/* ---------- violation cards ---------- */
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 11px 12px;display:flex;flex-direction:column;gap:6px}
+.vfig{background:var(--fig-bg);border-radius:11px;overflow:hidden;border:1px solid var(--line)}
+.vfig svg{display:block;width:100%;height:auto}
+.vcard h4{margin:2px 0 0;font-size:14px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px;line-height:1.4}
+.vno{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--red-soft);color:var(--red);font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.vcard p{margin:0;font-size:12.5px;line-height:1.68;color:var(--muted)}
+.vcard p b{color:var(--ink)}
+.vcard .vfix{color:var(--b-deep);background:var(--b-soft);border-radius:9px;padding:6px 8px;font-size:12px}
+.svgtxt{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+
+/* ---------- quiz ---------- */
+.quiz-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:11px}
+.quiz-score{font-size:13px;color:var(--muted)}
+.quiz-score b{color:var(--ink);font-variant-numeric:tabular-nums}
+.quiz-msg{color:var(--b-deep);font-weight:700}
+.quiz{display:grid;gap:11px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.q .qt{font-weight:700;font-size:13.5px;display:flex;gap:9px;line-height:1.55;color:var(--ink)}
+.qn{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:var(--a-soft);color:var(--a-deep);font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 0 33px}
+.opt{appearance:none;text-align:left;background:var(--card-solid);border:1.5px solid var(--line);border-radius:11px;padding:8px 11px;font:inherit;font-size:12.8px;color:var(--ink);cursor:pointer;transition:.15s;line-height:1.5}
+.opt:hover{border-color:var(--a)}
+.opt.correct{background:var(--b-soft);border-color:var(--b);color:var(--b-deep);font-weight:700}
+.opt.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red);font-weight:700}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.correct):not(.wrong){opacity:.55}
+.q .explain{display:none;margin:9px 0 0 33px;font-size:12.5px;color:var(--muted);background:var(--ring);border-radius:10px;padding:8px 11px;line-height:1.7}
+.q.answered .explain{display:block}
+
+@media (max-width:640px){
+  .sim,.order-wrap{grid-template-columns:1fr}
+  .stage{max-width:420px;margin:0 auto;width:100%}
+  .board .val{font-size:40px}
+}
+@media (max-width:520px){
+  .vgrid{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr;margin-left:0}
+  .q .explain{margin-left:0}
+}
+</style>
+</head>
+<body>
+<main id="app" class="wrap">
+
+  <!-- ================= 单双打站位模拟器 ================= -->
+  <section class="part" data-part="sim">
+    <h2 class="part-title">单打 / 双打站位模拟器</h2>
+    <p class="part-desc">点「甲得分 / 乙得分」，看比分、发球方、左右发球区与场上站位如何联动；可切换单打 / 双打，也可撤销与重置。</p>
+    <div class="sim">
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="选择单打或双打">
+          <button id="tab-singles" class="on" role="tab" aria-selected="true">单打</button>
+          <button id="tab-doubles" role="tab" aria-selected="false">双打</button>
+        </div>
+        <div class="board">
+          <div class="team a" id="team-a">
+            <div class="nm"><span class="dot"></span><span id="name-a">甲</span><span class="who" id="who-a"></span></div>
+            <div class="val" id="score-a">0</div>
+            <div class="serve-chip">发球</div>
+          </div>
+          <div class="colon">:</div>
+          <div class="team b" id="team-b">
+            <div class="nm"><span class="dot"></span><span id="name-b">乙</span><span class="who" id="who-b"></span></div>
+            <div class="val" id="score-b">0</div>
+            <div class="serve-chip">发球</div>
+          </div>
+        </div>
+        <div class="games">局分　<b id="games">0 : 0</b><span id="games-note" style="color:var(--muted)"></span></div>
+        <div class="btns">
+          <button class="btn a" id="pt-a">甲得分</button>
+          <button class="btn b" id="pt-b">乙得分</button>
+          <button class="btn ghost" id="undo">撤销一步</button>
+          <button class="btn ghost" id="reset">重置比赛</button>
+          <button class="btn wide" id="next-game" style="display:none">开始下一局 →</button>
+        </div>
+        <div class="readout" id="readout" aria-live="polite"></div>
+      </div>
+      <div class="stage">
+        <div id="sim-court" aria-label="当前站位示意图"></div>
+        <div class="legend-row">
+          <span class="legend"><i style="background:var(--a)"></i>甲（上半场）</span>
+          <span class="legend"><i style="background:var(--b)"></i>乙（下半场）</span>
+          <span class="legend"><i style="background:var(--a-soft)"></i>当前有效发球区</span>
+          <span class="legend"><i style="background:var(--amber-soft)"></i>双打发球出界带（0.76 m）</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 双打发球顺序 7 步演示 ================= -->
+  <section class="part" data-part="order">
+    <h2 class="part-title">双打发球顺序：7 步走完一轮</h2>
+    <p class="part-desc">从 0:0 开始走一局，每一步都标出发球员、接发球员和顺序环的位置。可单步前进，也可自动播放。</p>
+    <div class="order-wrap">
+      <div class="stage">
+        <div id="ord-court" aria-label="双打发球顺序与站位演示图"></div>
+        <div class="legend-row">
+          <span class="legend"><i style="background:var(--a)"></i>甲队（甲1、甲2）</span>
+          <span class="legend"><i style="background:var(--b)"></i>乙队（乙1、乙2）</span>
+          <span class="legend"><i style="background:var(--a-soft)"></i>当前发球方这一侧的合法发球区</span>
+        </div>
+      </div>
+      <div class="order-side">
+        <div class="ord-ring" id="ord-ring" aria-label="四人发球顺序环"></div>
+        <div class="ord-cap"><span id="ord-step">第 1 / 7 步</span><span id="ord-ring-note"></span></div>
+        <div class="order-facts" id="ord-facts"></div>
+        <div class="ord-msg" id="ord-msg" aria-live="polite"></div>
+        <div class="ord-ctl">
+          <button class="btn ghost" id="ord-prev">← 上一步</button>
+          <button class="btn a" id="ord-next">下一步 →</button>
+          <button class="btn ghost" id="ord-play">自动播放</button>
+          <button class="btn ghost" id="ord-reset">重置</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 8 种发球违例图解 ================= -->
+  <section class="part" data-part="violations">
+    <h2 class="part-title">业余最常犯的发球违例（图解）</h2>
+    <p class="part-desc">每张图右上角的红色叉号表示违例，文字里同时写了「为什么违例」和「正确做法」。</p>
+    <div class="vgrid" id="viol-grid"></div>
+  </section>
+
+  <!-- ================= 12 题规则小测 ================= -->
+  <section class="part" data-part="quiz">
+    <h2 class="part-title">规则小测：12 题检查一下</h2>
+    <p class="part-desc">每题点一个选项，立刻显示对错和解析；做完 12 题会给出得分。</p>
+    <div class="quiz-top">
+      <div class="quiz-score">已答 <b id="q-done">0</b> / 12　答对 <b id="q-right">0</b> <span class="quiz-msg" id="quiz-msg"></span></div>
+      <button class="btn ghost" id="quiz-reset" style="padding:8px 14px;font-size:12.5px">重做全部</button>
+    </div>
+    <div class="quiz" id="quiz-list"></div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= query / theme / auto-height ================= */
+  var params = new URLSearchParams(location.search);
+  var part = params.get('part');
+  if (part){
+    Array.prototype.forEach.call(document.querySelectorAll('.part'), function(sec){
+      if (sec.getAttribute('data-part') !== part) sec.parentNode.removeChild(sec);
+    });
+  } else {
+    document.body.classList.add('standalone');
+  }
+
+  var root = document.documentElement;
+  function syncTheme(){
+    var dark = false, accent = '';
+    try{
+      if (window.parent && window.parent !== window){
+        var pd = window.parent.document;
+        dark = pd.documentElement.classList.contains('dark');
+        var cs = pd.defaultView.getComputedStyle(pd.documentElement);
+        accent = (cs.getPropertyValue('--accent') || '').trim();
+      }
+    }catch(e){}
+    if (!dark && window.matchMedia) dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.classList.toggle('dark', !!dark);
+    if (accent) root.style.setProperty('--accent', accent);
+  }
+  syncTheme();
+  try{
+    if (window.parent && window.parent !== window){
+      new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {attributes:true, attributeFilter:['class','data-accent','style']});
+    }
+  }catch(e){}
+  if (window.matchMedia){
+    try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme); }catch(e){}
+  }
+
+  function fit(){
+    try{
+      var fe = window.frameElement;
+      if (fe){
+        var app = document.getElementById('app');
+        // 用 #app 的真实内容高度（offsetHeight 反映实际渲染内容，不受 iframe 外层固定高度影响）
+        var h = Math.max(app ? app.offsetHeight : 0, document.body.scrollHeight);
+        if (h > 0) fe.style.height = h + 'px';
+      }
+    }catch(e){}
+  }
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){ requestAnimationFrame(fit); }).observe(document.getElementById('app'));
+  }
+  // 兜底：渲染完成后连续几帧校准高度（SVG 动态渲染存在时序，单次 load 可能偏早）
+  var _fitTicks = 0;
+  function _fitLoop(){
+    fit();
+    if (++_fitTicks < 8) requestAnimationFrame(_fitLoop);
+  }
+  requestAnimationFrame(_fitLoop);
+
+  /* ================= svg helpers ================= */
+  function defs(id){
+    return '<defs>'
+      + '<marker id="' + id + '-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path class="mk-a" d="M0 0 L10 5 L0 10 z"/></marker>'
+      + '</defs>';
+  }
+  function T(x, y, text, o){
+    o = o || {};
+    var a = o.a || 'middle', s = o.s || 12, w = o.w || 600, cls = o.cls || 's-txt', rot = o.rot || 0;
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '" font-size="' + s + '" font-weight="' + w + '" class="' + cls + '"'
+      + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '') + '>' + text + '</text>';
+  }
+  function geom(S, x0, y0){
+    var W = 6.10 * S, L = 13.40 * S;
+    var cx = x0 + W / 2, netY = y0 + L / 2, x1 = x0 + W, yB = y0 + L;
+    return {
+      S:S, W:W, L:L, x0:x0, y0:y0, x1:x1, yB:yB, cx:cx, netY:netY,
+      xL:x0 + 0.46 * S, xR:x1 - 0.46 * S,
+      yTd:y0 + 0.76 * S, yBd:yB - 0.76 * S,
+      yTs:netY - 1.98 * S, yBs:netY + 1.98 * S
+    };
+  }
+  function netLine(g){
+    return '<g>'
+      + '<line class="s-net" x1="' + (g.x0 - 9) + '" y1="' + g.netY + '" x2="' + (g.x1 + 9) + '" y2="' + g.netY + '" stroke-width="' + (g.S * 0.16) + '" stroke-opacity=".16"/>'
+      + '<line class="s-net" x1="' + (g.x0 - 9) + '" y1="' + g.netY + '" x2="' + (g.x1 + 9) + '" y2="' + g.netY + '" stroke-width="2.6" stroke-dasharray="' + (g.S * 0.12) + ' ' + (g.S * 0.08) + '"/>'
+      + '<circle class="s-netfill" cx="' + g.x0 + '" cy="' + g.netY + '" r="' + (g.S * 0.11) + '"/>'
+      + '<circle class="s-netfill" cx="' + g.x1 + '" cy="' + g.netY + '" r="' + (g.S * 0.11) + '"/>'
+      + '</g>';
+  }
+  function courtSvg(g, o){
+    o = o || {};
+    var lw = o.lw || 1.8;
+    return '<g>'
+      + '<rect class="s-line" x="' + g.x0 + '" y="' + g.y0 + '" width="' + (g.x1 - g.x0) + '" height="' + (g.yB - g.y0) + '" stroke-width="' + lw + '"/>'
+      + '<g class="s-line" stroke-width="' + lw + '" stroke-linecap="square">'
+      + '<line x1="' + g.xL + '" y1="' + g.y0 + '" x2="' + g.xL + '" y2="' + g.yB + '"/>'
+      + '<line x1="' + g.xR + '" y1="' + g.y0 + '" x2="' + g.xR + '" y2="' + g.yB + '"/>'
+      + '<line x1="' + g.x0 + '" y1="' + g.yTd + '" x2="' + g.x1 + '" y2="' + g.yTd + '"/>'
+      + '<line x1="' + g.x0 + '" y1="' + g.yBd + '" x2="' + g.x1 + '" y2="' + g.yBd + '"/>'
+      + '<line x1="' + g.x0 + '" y1="' + g.yTs + '" x2="' + g.x1 + '" y2="' + g.yTs + '"/>'
+      + '<line x1="' + g.x0 + '" y1="' + g.yBs + '" x2="' + g.x1 + '" y2="' + g.yBs + '"/>'
+      + '<line x1="' + g.cx + '" y1="' + g.y0 + '" x2="' + g.cx + '" y2="' + g.yTs + '"/>'
+      + '<line x1="' + g.cx + '" y1="' + g.yBs + '" x2="' + g.cx + '" y2="' + g.yB + '"/>'
+      + '</g>'
+      + netLine(g)
+      + '</g>';
+  }
+
+  /* ================= simulator ================= */
+  var els = {
+    tabS: document.getElementById('tab-singles'),
+    tabD: document.getElementById('tab-doubles'),
+    nameA: document.getElementById('name-a'),
+    nameB: document.getElementById('name-b'),
+    whoA: document.getElementById('who-a'),
+    whoB: document.getElementById('who-b'),
+    scoreA: document.getElementById('score-a'),
+    scoreB: document.getElementById('score-b'),
+    teamA: document.getElementById('team-a'),
+    teamB: document.getElementById('team-b'),
+    games: document.getElementById('games'),
+    gamesNote: document.getElementById('games-note'),
+    ptA: document.getElementById('pt-a'),
+    ptB: document.getElementById('pt-b'),
+    undo: document.getElementById('undo'),
+    reset: document.getElementById('reset'),
+    next: document.getElementById('next-game'),
+    readout: document.getElementById('readout'),
+    court: document.getElementById('sim-court')
+  };
+
+  var state = null;
+  var history = [];
+
+  function disp(id){ return id.replace('A', '甲').replace('B', '乙'); }
+
+  function newState(mode){
+    return {
+      mode: mode,
+      a: 0, b: 0,
+      server: 'A',
+      serverId: mode === 'doubles' ? 'A1' : 'A',
+      pos: mode === 'doubles' ? { A: { A1: 'R', A2: 'L' }, B: { B1: 'R', B2: 'L' } } : null,
+      games: [0, 0],
+      over: false,
+      matchOver: false,
+      msg: ''
+    };
+  }
+  function introMsg(mode){
+    if (mode === 'singles'){
+      return '<b>0 : 0　甲发球。</b>甲分数 0（偶数）→ 站<span class="hl">右发球区</span>（画面左上）；乙站对角，也就是自己的右发球区（画面右下）。点“甲得分 / 乙得分”看站位怎么变。';
+    }
+    return '<b>0 : 0　甲队 甲1 发球。</b>每局从右发球区开始：甲1 站右发球区、甲2 站左发球区；乙1 站在对角（自己的右发球区）接发球，乙2 在左发球区。';
+  }
+  function setMode(mode){
+    if (state && state.mode === mode) return;
+    history.length = 0;
+    state = newState(mode);
+    state.msg = introMsg(mode);
+    els.tabS.classList.toggle('on', mode === 'singles');
+    els.tabD.classList.toggle('on', mode === 'doubles');
+    els.tabS.setAttribute('aria-selected', mode === 'singles' ? 'true' : 'false');
+    els.tabD.setAttribute('aria-selected', mode === 'doubles' ? 'true' : 'false');
+    render();
+  }
+  function snapshot(){
+    history.push(JSON.stringify(state));
+    if (history.length > 60) history.shift();
+  }
+  function award(winner){
+    if (!state || state.over || state.matchOver) return;
+    snapshot();
+    var st = state, dbl = st.mode === 'doubles';
+    var nameOf = function(side){ return side === 'A' ? (dbl ? '甲队' : '甲') : (dbl ? '乙队' : '乙'); };
+    var name = nameOf(winner), other = winner === 'A' ? 'B' : 'A', otherName = nameOf(other);
+    var wasServer = st.server === winner;
+
+    if (winner === 'A') st.a++; else st.b++;
+    var sc = winner === 'A' ? st.a : st.b;
+    var court = sc % 2 === 0 ? 'R' : 'L';
+    var courtName = court === 'R' ? '右发球区' : '左发球区';
+    var parityWord = sc % 2 === 0 ? '偶数' : '奇数';
+    var show = st.a + ' : ' + st.b;
+    var msg = '';
+
+    if (!dbl){
+      if (wasServer){
+        msg = '<b>' + name + ' 得分，比分 ' + show + '。</b>' + name + ' 是发球方 → <span class="hl">继续发球</span>；发球方得 1 分后要换区：' + name + ' 现在 ' + sc + ' 分（' + parityWord + '）→ 下一球从<span class="hl">' + courtName + '</span>发出，' + otherName + ' 也换到对角（自己的' + courtName + '）。';
+      } else {
+        st.server = winner;
+        msg = '<b>' + name + ' 得分，比分 ' + show + '，<span class="hl2">换发球</span>。</b>' + name + ' 成为新发球方；分数 ' + sc + ' 是' + parityWord + ' → 站<span class="hl">' + courtName + '</span>发球，' + otherName + ' 站对角（自己的' + courtName + '）。';
+      }
+    } else {
+      if (wasServer){
+        var pos = st.pos[winner], ids = Object.keys(pos);
+        var tmp = pos[ids[0]]; pos[ids[0]] = pos[ids[1]]; pos[ids[1]] = tmp;
+        var partner = ids.filter(function(id){ return id !== st.serverId; })[0];
+        msg = '<b>' + name + ' 得分，比分 ' + show + '。</b>' + disp(st.serverId) + ' <span class="hl">继续发球</span>；发球方两人<span class="hl">互换发球区</span>：' + disp(st.serverId) + ' → ' + (pos[st.serverId] === 'R' ? '右发球区' : '左发球区') + '，' + disp(partner) + ' → ' + (pos[partner] === 'R' ? '右发球区' : '左发球区') + '。对方位置不动。';
+      } else {
+        st.server = winner;
+        var idsW = Object.keys(st.pos[winner]);
+        st.serverId = idsW.filter(function(id){ return st.pos[winner][id] === court; })[0];
+        var idsO = Object.keys(st.pos[other]);
+        var recvId = idsO.filter(function(id){ return st.pos[other][id] === court; })[0];
+        msg = '<b>' + name + ' 得分，比分 ' + show + '，<span class="hl2">换发球</span>。</b>换发球时双方位置都不动；' + name + ' 分数 ' + sc + ' 是' + parityWord + ' → 由站在<span class="hl">' + courtName + '</span>的 <b>' + disp(st.serverId) + '</b> 发球，接发球的是对角 <b>' + disp(recvId) + '</b>。';
+      }
+    }
+
+    var mx = Math.max(st.a, st.b), diff = Math.abs(st.a - st.b);
+    var gameWon = (mx >= 21 && diff >= 2) || mx === 30;
+    if (gameWon){
+      var gw = st.a > st.b ? 'A' : 'B';
+      st.games[gw === 'A' ? 0 : 1]++;
+      st.over = true;
+      if (st.games[0] === 2 || st.games[1] === 2) st.matchOver = true;
+      msg += '<br><br><b>本局结束：' + nameOf(gw) + ' 以 ' + Math.max(st.a, st.b) + ' : ' + Math.min(st.a, st.b) + ' 拿下，局分 ' + st.games[0] + ' : ' + st.games[1] + '。</b>';
+      msg += st.matchOver ? ' 比赛结束，' + nameOf(gw) + ' 获胜！点“重新开始”可再来一局。' : ' 点“开始下一局”继续。';
+    } else if ((st.a === 11 && winner === 'A') || (st.b === 11 && winner === 'B')){
+      msg += ' <span class="hl2">一方先到 11 分：技术间歇不超过 60 秒。</span>';
+    }
+
+    st.msg = msg;
+    render();
+  }
+  function nextGame(){
+    if (!state || !state.over || state.matchOver) return;
+    snapshot();
+    var st = state;
+    var gw = st.a > st.b ? 'A' : 'B';
+    var dbl = st.mode === 'doubles';
+    st.a = 0; st.b = 0; st.over = false; st.server = gw;
+    if (dbl){
+      st.pos = { A: { A1: 'R', A2: 'L' }, B: { B1: 'R', B2: 'L' } };
+      st.serverId = gw === 'A' ? 'A1' : 'B1';
+    } else {
+      st.serverId = gw;
+    }
+    st.msg = '<b>新的一局开始，0 : 0。</b>上一局胜方 <b>' + (gw === 'A' ? (dbl ? '甲队' : '甲') : (dbl ? '乙队' : '乙')) + '</b> 先发球，从右发球区开始（每局开始都从右发球区发球）。'
+      + (st.games[0] === 1 && st.games[1] === 1 ? ' 这是决胜局：一方先到 11 分时交换场地。' : ' 每局结束双方交换场地。');
+    render();
+  }
+  function undo(){
+    if (!history.length) return;
+    state = JSON.parse(history.pop());
+    render();
+  }
+  function reset(){
+    history.length = 0;
+    var mode = state ? state.mode : 'singles';
+    state = newState(mode);
+    state.msg = introMsg(mode);
+    render();
+  }
+
+  function simSvg(){
+    var st = state, dbl = st.mode === 'doubles';
+    var S = 34, id = 'sim', vbW = 360, vbH = 524;
+    var cx = vbW / 2, W = 6.10 * S, L = 13.40 * S, x0 = cx - W / 2, y0 = 34;
+    var g = geom(S, x0, y0);
+    var yTop = g.netY - 126, yBot = g.netY + 126, dxs = 47;
+
+    var s = '<svg viewBox="0 0 ' + vbW + ' ' + vbH + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="当前单打或双打站位示意">' + defs(id);
+    s += '<rect class="s-bg" x="' + g.x0 + '" y="' + g.y0 + '" width="' + W + '" height="' + L + '"/>';
+
+    if (!dbl){
+      s += '<rect class="s-srv" x="' + g.xL + '" y="' + g.y0 + '" width="' + (g.cx - g.xL) + '" height="' + (g.yTs - g.y0) + '"/>';
+      s += '<rect class="s-srv" x="' + g.cx + '" y="' + g.y0 + '" width="' + (g.xR - g.cx) + '" height="' + (g.yTs - g.y0) + '"/>';
+      s += '<rect class="s-srv" x="' + g.xL + '" y="' + g.yBs + '" width="' + (g.cx - g.xL) + '" height="' + (g.yB - g.yBs) + '"/>';
+      s += '<rect class="s-srv" x="' + g.cx + '" y="' + g.yBs + '" width="' + (g.xR - g.cx) + '" height="' + (g.yB - g.yBs) + '"/>';
+    } else {
+      s += '<rect class="s-out" x="' + g.x0 + '" y="' + g.y0 + '" width="' + W + '" height="' + (g.yTd - g.y0) + '"/>';
+      s += '<rect class="s-out" x="' + g.x0 + '" y="' + g.yBd + '" width="' + W + '" height="' + (g.yB - g.yBd) + '"/>';
+      s += '<rect class="s-srv" x="' + g.x0 + '" y="' + g.yTd + '" width="' + (g.cx - g.x0) + '" height="' + (g.yTs - g.yTd) + '"/>';
+      s += '<rect class="s-srv" x="' + g.cx + '" y="' + g.yTd + '" width="' + (g.x1 - g.cx) + '" height="' + (g.yTs - g.yTd) + '"/>';
+      s += '<rect class="s-srv" x="' + g.x0 + '" y="' + g.yBs + '" width="' + (g.cx - g.x0) + '" height="' + (g.yBd - g.yBs) + '"/>';
+      s += '<rect class="s-srv" x="' + g.cx + '" y="' + g.yBs + '" width="' + (g.x1 - g.cx) + '" height="' + (g.yBd - g.yBs) + '"/>';
+    }
+
+    s += courtSvg(g, { lw: 1.8 });
+
+    s += T(g.x0 - 6, g.y0 + 16, '甲半场', { a:'end', s:10, w:650 });
+    s += T(g.x0 - 6, g.yB - 4, '乙半场', { a:'end', s:10, w:650 });
+
+    var players = [];
+    if (!dbl){
+      var sc = st.server === 'A' ? st.a : st.b;
+      var court = sc % 2 === 0 ? 'R' : 'L';
+      var ax = court === 'R' ? cx - dxs : cx + dxs;
+      var bx = court === 'R' ? cx + dxs : cx - dxs;
+      players.push({ id:'A', side:'A', courtKey:court, x:ax, y:yTop, label:'甲', serving:st.server === 'A' });
+      players.push({ id:'B', side:'B', courtKey:court, x:bx, y:yBot, label:'乙', serving:st.server === 'B' });
+    } else {
+      ['A','B'].forEach(function(side){
+        Object.keys(st.pos[side]).forEach(function(idp){
+          var ck = st.pos[side][idp];
+          var x = side === 'A' ? (ck === 'R' ? cx - dxs : cx + dxs) : (ck === 'R' ? cx + dxs : cx - dxs);
+          var y = side === 'A' ? yTop : yBot;
+          var isServer = side === st.server && idp === st.serverId;
+          players.push({ id:idp, side:side, courtKey:ck, x:x, y:y, label:disp(idp), serving:isServer });
+        });
+      });
+    }
+
+    var server = players.filter(function(p){ return p.serving; })[0];
+    var receiver = players.filter(function(p){ return server && p.side !== server.side && p.courtKey === server.courtKey; })[0];
+
+    if (server && receiver){
+      var dx = receiver.x - server.x, dy = receiver.y - server.y, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
+      var r1 = dbl ? 22 : 24, r2 = dbl ? 24 : 27;
+      var x1p = server.x + ux * r1, y1p = server.y + uy * r1, x2p = receiver.x - ux * r2, y2p = receiver.y - uy * r2;
+      var mx = (x1p + x2p) / 2, my = (y1p + y2p) / 2, qx = mx - uy * 36, qy = my + ux * 36;
+      s += '<path class="serve-path" d="M' + x1p + ' ' + y1p + ' Q' + qx + ' ' + qy + ' ' + x2p + ' ' + y2p + '" marker-end="url(#' + id + '-arr)"/>';
+      s += T(qx - 8, qy + 4, '发球', { s:10, w:750, cls:'s-txt-a' });
+    }
+
+    players.forEach(function(p){
+      var isA = p.side === 'A';
+      var r = p.label.length > 1 ? 17 : 19;
+      if (p.serving){
+        s += '<circle class="' + (isA ? 'tok-ring-a' : 'tok-ring-b') + '" cx="' + p.x + '" cy="' + p.y + '" r="' + (r + 5.5) + '" opacity=".55"/>';
+      }
+      s += '<circle class="' + (isA ? 'tok-a' : 'tok-b') + '" cx="' + p.x + '" cy="' + p.y + '" r="' + r + '" stroke="var(--card-solid)" stroke-width="2.5"/>';
+      s += '<text x="' + p.x + '" y="' + (p.y + (p.label.length > 1 ? 4 : 5.5)) + '" font-size="' + (p.label.length > 1 ? 11.5 : 15) + '" class="tok-txt ' + (isA ? 'tok-txt-a' : 'tok-txt-b') + '">' + p.label + '</text>';
+    });
+
+    s += '</svg>';
+    return s;
+  }
+
+  function render(){
+    var st = state, dbl = st.mode === 'doubles';
+    els.nameA.textContent = dbl ? '甲队' : '甲';
+    els.nameB.textContent = dbl ? '乙队' : '乙';
+    els.scoreA.textContent = st.a;
+    els.scoreB.textContent = st.b;
+    els.teamA.classList.toggle('serving', st.server === 'A');
+    els.teamB.classList.toggle('serving', st.server === 'B');
+    els.whoA.textContent = dbl && st.server === 'A' ? disp(st.serverId) + ' 发球' : '';
+    els.whoB.textContent = dbl && st.server === 'B' ? disp(st.serverId) + ' 发球' : '';
+    els.games.textContent = st.games[0] + ' : ' + st.games[1];
+    els.gamesNote.textContent = st.matchOver ? '　比赛结束' : (st.over ? '　本局结束' : '');
+    els.ptA.textContent = dbl ? '甲队得分' : '甲得分';
+    els.ptB.textContent = dbl ? '乙队得分' : '乙得分';
+    var locked = st.over || st.matchOver;
+    els.ptA.disabled = locked;
+    els.ptB.disabled = locked;
+    els.next.style.display = (st.over && !st.matchOver) ? '' : 'none';
+    els.undo.disabled = history.length === 0;
+    els.reset.textContent = st.matchOver ? '重新开始' : '重置比赛';
+    els.readout.innerHTML = st.msg;
+    els.court.innerHTML = simSvg();
+  }
+
+  if (els.tabS){
+    els.tabS.addEventListener('click', function(){ setMode('singles'); });
+    els.tabD.addEventListener('click', function(){ setMode('doubles'); });
+    els.ptA.addEventListener('click', function(){ award('A'); });
+    els.ptB.addEventListener('click', function(){ award('B'); });
+    els.undo.addEventListener('click', undo);
+    els.reset.addEventListener('click', reset);
+    els.next.addEventListener('click', nextGame);
+    setMode('singles');
+  }
+
+  /* ================= 09 doubles serve-order demo ================= */
+  var ordSeq = ['A1', 'B2', 'A2', 'B1'];
+  var ordLab = { A1:'甲1', A2:'甲2', B1:'乙1', B2:'乙2' };
+  var ordSteps = null, ordIdx = 0, ordTimer = null;
+  var ordEls = {
+    court: document.getElementById('ord-court'),
+    ring: document.getElementById('ord-ring'),
+    step: document.getElementById('ord-step'),
+    ringNote: document.getElementById('ord-ring-note'),
+    facts: document.getElementById('ord-facts'),
+    msg: document.getElementById('ord-msg'),
+    prev: document.getElementById('ord-prev'),
+    next: document.getElementById('ord-next'),
+    play: document.getElementById('ord-play'),
+    reset: document.getElementById('ord-reset')
+  };
+  var ordMsgs = [
+    '<b>开局 0 : 0 · 甲1 发球。</b>每局开始和每次获得发球权，都从右发球区发球。甲1 站右区发球，<span class="hl2">乙1</span> 在对角（乙的右区）接发球；两位搭档分站各自左区。顺序环停在起点 <span class="hl">甲1</span>。',
+    '<b>甲队得分 → 1 : 0。</b>发球方得分：<span class="hl">甲1 继续发球</span>，顺序环<b>不推进</b>；但甲队两人要互换发球区——甲1 到左区、甲2 到右区。现在甲1 从左区发出，接发变成对角的 <span class="hl2">乙2</span>。',
+    '<b>甲队再得分 → 2 : 0。</b>甲1 继续发球、顺序环仍停在甲1；甲1、甲2 再换回来：甲1 回到右区，接发又变回 <span class="hl2">乙1</span>。<b>连得分时，同一人一直发，顺序环不动。</b>',
+    '<b>乙队得分 → 2 : 1 · 换发球。</b>接发方得分＝发球权转换。换发球时<b>双方位置都不动</b>；乙队 1 分是奇数 → 站在左区的 <span class="hl">乙2</span> 发球，接发是对角甲2。顺序环推进到第 2 棒。',
+    '<b>甲队得分 → 3 : 1 · 换发球。</b>双方位置不动；甲队 3 分是奇数 → 站在左区的 <span class="hl">甲2</span> 发球，接发是对角乙2。顺序环推进到第 3 棒。',
+    '<b>乙队得分 → 3 : 2 · 换发球。</b>双方位置不动；乙队 2 分是偶数 → 站在右区的 <span class="hl">乙1</span> 发球，接发是对角甲1。顺序环推进到第 4 棒。',
+    '<b>甲队得分 → 4 : 2 · 换发球。</b>双方位置不动；甲队 4 分是偶数 → 站在右区的 <span class="hl">甲1</span> 发球，接发是对角乙1。<b>顺序环回到甲1，完成一轮：甲1 → 乙2 → 甲2 → 乙1 → 甲1。</b>'
+  ];
+
+  function buildOrderSteps(){
+    var pos = { A: { A1:'R', A2:'L' }, B: { B1:'R', B2:'L' } };
+    var cur = { a:0, b:0, server:'A', serverId:'A1' };
+    var steps = [], outcomes = ['A','A','B','A','B','A'];
+
+    function pushStep(winner, prevServerId, serveChanged){
+      var srvCourt = pos[cur.server][cur.serverId];
+      var other = cur.server === 'A' ? 'B' : 'A';
+      var receiverId = Object.keys(pos[other]).filter(function(id){ return pos[other][id] === srvCourt; })[0];
+      steps.push({
+        idx: steps.length, a: cur.a, b: cur.b,
+        pos: JSON.parse(JSON.stringify(pos)),
+        server: cur.server, serverId: cur.serverId, receiverId: receiverId,
+        court: srvCourt, winner: winner, prevServerId: prevServerId,
+        serveChanged: serveChanged, orderIdx: ordSeq.indexOf(cur.serverId)
+      });
+    }
+
+    pushStep(null, null, null);
+    outcomes.forEach(function(w){
+      var prev = cur.serverId;
+      var changed = w !== cur.server;
+      if (w === 'A') cur.a++; else cur.b++;
+      if (!changed){
+        var p = pos[w], ks = Object.keys(p), t = p[ks[0]];
+        p[ks[0]] = p[ks[1]]; p[ks[1]] = t;
+      } else {
+        cur.server = w;
+        var sc = w === 'A' ? cur.a : cur.b, want = sc % 2 === 0 ? 'R' : 'L';
+        cur.serverId = Object.keys(pos[w]).filter(function(id){ return pos[w][id] === want; })[0];
+      }
+      pushStep(w, prev, changed);
+    });
+    return steps;
+  }
+
+  function ordPill(x, y, text, kind){
+    var w = text.length * 10.5 + 13;
+    var fill = kind === 'recv' ? 'var(--card-solid)' : (kind === 'a' ? 'var(--a)' : 'var(--b)');
+    var fg = kind === 'recv' ? 'var(--b-deep)' : (kind === 'a' ? 'var(--on-a)' : 'var(--on-b)');
+    var stroke = kind === 'recv' ? ' stroke="var(--b)" stroke-width="1.3"' : '';
+    return '<rect x="' + (x - w / 2) + '" y="' + (y - 9) + '" width="' + w + '" height="18" rx="9" fill="' + fill + '"' + stroke + '/>'
+      + '<text x="' + x + '" y="' + (y + 3.7) + '" text-anchor="middle" font-size="10" font-weight="750" fill="' + fg + '" font-family="inherit">' + text + '</text>';
+  }
+
+  function orderSvg(st){
+    var S = 34, id = 'ord', vbW = 360, vbH = 486;
+    var cx = vbW / 2, W = 6.10 * S, L = 13.40 * S, x0 = cx - W / 2, y0 = 16;
+    var g = geom(S, x0, y0), netY = g.netY;
+    var yTop = netY - 108, yBot = netY + 108, dxs = 46;
+    var s = '<svg viewBox="0 0 ' + vbW + ' ' + vbH + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="双打发球顺序与站位示意">' + defs(id);
+    s += '<rect class="s-bg" x="' + g.x0 + '" y="' + g.y0 + '" width="' + W + '" height="' + L + '"/>';
+    s += '<rect class="s-out" x="' + g.x0 + '" y="' + g.y0 + '" width="' + W + '" height="' + (g.yTd - g.y0) + '"/>';
+    s += '<rect class="s-out" x="' + g.x0 + '" y="' + g.yBd + '" width="' + W + '" height="' + (g.yB - g.yBd) + '"/>';
+    function cell(x, y, w, h, key){
+      return '<rect class="' + (key === st.court ? 's-srv' : 's-srv-off') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>';
+    }
+    s += cell(g.xL, g.y0, g.cx - g.xL, g.yTs - g.y0, 'R');
+    s += cell(g.cx, g.y0, g.xR - g.cx, g.yTs - g.y0, 'L');
+    s += cell(g.xL, g.yBs, g.cx - g.xL, g.yB - g.yBs, 'L');
+    s += cell(g.cx, g.yBs, g.xR - g.cx, g.yB - g.yBs, 'R');
+    s += courtSvg(g, { lw: 1.8 });
+
+    s += T(g.x0 - 6, g.y0 + 16, '甲半场', { a:'end', s:10, w:650 });
+    s += T(g.x0 - 6, g.yB - 4, '乙半场', { a:'end', s:10, w:650 });
+
+    var pts = {};
+    ['A','B'].forEach(function(side){
+      Object.keys(st.pos[side]).forEach(function(idp){
+        var ck = st.pos[side][idp];
+        var x = side === 'A' ? (ck === 'R' ? cx - dxs : cx + dxs) : (ck === 'R' ? cx + dxs : cx - dxs);
+        pts[idp] = { x:x, y: side === 'A' ? yTop : yBot, side:side };
+      });
+    });
+
+    var sv = pts[st.serverId], rv = pts[st.receiverId];
+    var dx = rv.x - sv.x, dy = rv.y - sv.y, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
+    var x1p = sv.x + ux * 29, y1p = sv.y + uy * 29, x2p = rv.x - ux * 30, y2p = rv.y - uy * 30;
+    var mx = (x1p + x2p) / 2, my = (y1p + y2p) / 2, qx = mx - uy * 32, qy = my + ux * 32;
+    s += '<path class="serve-path" d="M' + x1p + ' ' + y1p + ' Q' + qx + ' ' + qy + ' ' + x2p + ' ' + y2p + '" stroke-width="2.4" marker-end="url(#' + id + '-arr)"/>';
+
+    Object.keys(pts).forEach(function(idp){
+      var p = pts[idp], isA = p.side === 'A';
+      var isSrv = idp === st.serverId, isRcv = idp === st.receiverId;
+      if (isSrv) s += '<circle class="' + (isA ? 'tok-ring-a' : 'tok-ring-b') + '" cx="' + p.x + '" cy="' + p.y + '" r="22.5" opacity=".55"/>';
+      s += '<circle class="' + (isA ? 'tok-a' : 'tok-b') + '" cx="' + p.x + '" cy="' + p.y + '" r="17" stroke="var(--card-solid)" stroke-width="2.5"/>';
+      s += '<text x="' + p.x + '" y="' + (p.y + 4) + '" font-size="11.5" class="tok-txt ' + (isA ? 'tok-txt-a' : 'tok-txt-b') + '">' + ordLab[idp] + '</text>';
+      if (isSrv) s += ordPill(p.x, p.y - 30, '发球', isA ? 'a' : 'b');
+      if (isRcv) s += ordPill(p.x, p.y + 30, '接发', 'recv');
+    });
+
+    s += '</svg>';
+    return s;
+  }
+
+  function renderOrder(){
+    if (!ordSteps) ordSteps = buildOrderSteps();
+    var f = ordSteps[ordIdx];
+    ordEls.court.innerHTML = orderSvg(f);
+
+    var h = '';
+    ordSeq.forEach(function(id, j){
+      var cls = j === f.orderIdx ? 'now' : ((ordIdx === ordSteps.length - 1 || j < f.orderIdx) ? 'done' : '');
+      var tag = j === f.orderIdx ? '当前' : (cls === 'done' ? '已轮' : '待轮');
+      h += '<div class="ord-node ' + cls + '"><small>' + tag + '</small>' + ordLab[id] + '</div>';
+      h += '<span class="ord-arrow' + (j === f.orderIdx && j < 3 ? ' hot' : '') + '">' + (j < 3 ? '→' : '↺') + '</span>';
+    });
+    ordEls.ring.innerHTML = h;
+
+    ordEls.step.textContent = '第 ' + (ordIdx + 1) + ' / ' + ordSteps.length + ' 步';
+    var note = ordIdx === 0 ? '顺序环起点' : (ordIdx === ordSteps.length - 1 ? '完成一轮 · 回到起点' : (f.serveChanged ? '换发球 · 顺序推进 1 棒' : '发球方得分 · 顺序不推进'));
+    ordEls.ringNote.textContent = note;
+    ordEls.ringNote.style.color = f.serveChanged ? 'var(--a-deep)' : (ordIdx === 0 ? 'var(--muted)' : 'var(--b-deep)');
+
+    var courtName = f.court === 'R' ? '右发球区' : '左发球区';
+    var sc = f.server === 'A' ? f.a : f.b;
+    var sideName = f.server === 'A' ? '甲队' : '乙队';
+    var fact = '';
+    fact += '<div class="ofact"><span>比分（甲 : 乙）</span><b>' + f.a + ' : ' + f.b + '</b></div>';
+    fact += '<div class="ofact"><span>本分结果</span><b>' + (f.winner ? (f.winner === 'A' ? '甲队得分' : '乙队得分') : '开局') + '</b></div>';
+    fact += '<div class="ofact ' + (f.server === 'A' ? 'hi' : 'warm') + '"><span>发球方</span><b>' + sideName + ' · ' + ordLab[f.serverId] + '</b></div>';
+    fact += '<div class="ofact"><span>发球区（' + sideName + ' ' + sc + ' 分 · ' + (sc % 2 === 0 ? '偶数' : '奇数') + '）</span><b>' + courtName + '</b></div>';
+    fact += '<div class="ofact"><span>发球员</span><b>' + ordLab[f.serverId] + '</b></div>';
+    fact += '<div class="ofact"><span>接发球员</span><b>' + ordLab[f.receiverId] + '</b></div>';
+    ordEls.facts.innerHTML = fact;
+    ordEls.msg.innerHTML = ordMsgs[ordIdx];
+
+    ordEls.prev.disabled = ordIdx === 0;
+    ordEls.next.disabled = ordIdx === ordSteps.length - 1;
+    ordEls.play.textContent = ordTimer ? '暂停' : (ordIdx === ordSteps.length - 1 ? '从头播放' : '自动播放');
+  }
+
+  function ordStop(){
+    if (ordTimer){ clearInterval(ordTimer); ordTimer = null; }
+  }
+
+  if (ordEls.court){
+    ordSteps = buildOrderSteps();
+    ordIdx = 0;
+    ordEls.prev.addEventListener('click', function(){ ordStop(); if (ordIdx > 0) ordIdx--; renderOrder(); });
+    ordEls.next.addEventListener('click', function(){ ordStop(); if (ordIdx < ordSteps.length - 1) ordIdx++; renderOrder(); });
+    ordEls.reset.addEventListener('click', function(){ ordStop(); ordIdx = 0; renderOrder(); });
+    ordEls.play.addEventListener('click', function(){
+      if (ordTimer){ ordStop(); renderOrder(); return; }
+      if (ordIdx >= ordSteps.length - 1) ordIdx = 0;
+      ordTimer = setInterval(function(){
+        if (ordIdx >= ordSteps.length - 1){ ordStop(); renderOrder(); return; }
+        ordIdx++; renderOrder();
+      }, 2600);
+      renderOrder();
+    });
+    renderOrder();
+  }
+
+  /* ================= 10 serve-fault illustrations ================= */
+  function miniShuttle(x, y, sc, rot){
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + sc + ')">'
+      + '<path d="M6 -7 L38 -16 Q44 -16 44 -11 L44 11 Q44 16 38 16 L6 7 Z" fill="#ffffff" stroke="#9fb3ab" stroke-width="1.5" stroke-linejoin="round"/>'
+      + '<path d="M17 -10 L17 10 M27 -13 L27 13 M36 -15 L36 15" stroke="#c3d3cd" stroke-width="1.1" fill="none"/>'
+      + '<rect x="5" y="-8" width="7" height="16" rx="2" fill="#e8d4b2" stroke="#a98a5e" stroke-width="1"/>'
+      + '<circle cx="0" cy="0" r="8" fill="#f4e8d4" stroke="#a98a5e" stroke-width="1.4"/>'
+      + '</g>';
+  }
+  function miniRacket(cx, cy, rot, sc){
+    sc = sc || 1;
+    return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + rot + ') scale(' + sc + ')">'
+      + '<line x1="0" y1="10" x2="0" y2="52" stroke="#6d5237" stroke-width="4.2" stroke-linecap="round"/>'
+      + '<line x1="0" y1="46" x2="0" y2="64" stroke="#1f332c" stroke-width="6" stroke-linecap="round"/>'
+      + '<ellipse cx="0" cy="0" rx="22" ry="16" fill="rgba(255,255,255,.62)" stroke="#1f332c" stroke-width="3"/>'
+      + '<g stroke="#9fb3ab" stroke-width="1.1" fill="none"><line x1="-13" y1="-15.5" x2="-13" y2="15.5"/><line x1="0" y1="-16" x2="0" y2="16"/><line x1="13" y1="-15.5" x2="13" y2="15.5"/><line x1="-21" y1="-5.5" x2="21" y2="-5.5"/><line x1="-21" y1="5.5" x2="21" y2="5.5"/></g>'
+      + '</g>';
+  }
+  function vT(x, y, text, o){
+    o = o || {};
+    if (o.s === undefined) o.s = 10;
+    if (o.w === undefined) o.w = 650;
+    if (o.f === undefined) o.f = '#33473f';
+    var a = o.a || 'middle', rot = o.rot || 0;
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + a + '" font-size="' + o.s + '" font-weight="' + o.w + '" fill="' + o.f + '" class="svgtxt" font-family="inherit"'
+      + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '') + '>' + text + '</text>';
+  }
+  function violSvg(type, idx){
+    var p = 'v' + idx;
+    var s = '<svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="发球违例示意">'
+      + '<defs>'
+      + '<marker id="' + p + '-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b3261e"/></marker>'
+      + '<marker id="' + p + '-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0b7a58"/></marker>'
+      + '<marker id="' + p + '-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c25a12"/></marker>'
+      + '</defs>';
+    s += '<rect x="1" y="1" width="238" height="168" rx="14" fill="#fbf7f0"/>';
+    var g = '#33473f', red = '#b3261e';
+
+    if (type === 'high'){
+      s += '<rect x="14" y="16" width="180" height="48" fill="#fdf0e2" opacity=".8"/>';
+      s += '<line x1="14" y1="140" x2="226" y2="140" stroke="' + g + '" stroke-width="2"/>';
+      s += '<rect x="199" y="56" width="7" height="84" rx="2.5" fill="#d7ebe1" stroke="#0e7c5a" stroke-width="1.4"/>';
+      s += '<line x1="202.5" y1="50" x2="202.5" y2="56" stroke="' + g + '" stroke-width="2"/>';
+      s += '<line x1="16" y1="64" x2="190" y2="64" stroke="#c25a12" stroke-width="1.6" stroke-dasharray="5 4"/>';
+      s += vT(191, 57, '1.15 m', { a:'end', s:10.5, w:750, f:'#a54c0e' });
+      s += vT(120, 27, '高于 1.15 m', { s:10, w:750, f:'#a54c0e' });
+      s += '<circle cx="46" cy="48" r="10" fill="#2c4038"/>';
+      s += '<path d="M46 58 L52 92 M52 92 L38 140 M52 92 L66 140 M49 68 L82 60" fill="none" stroke="#2c4038" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+      s += miniRacket(105, 43, 30, 0.62);
+      s += miniShuttle(130, 42, 0.58, 180);
+      s += '<line x1="156" y1="42" x2="156" y2="136" stroke="' + red + '" stroke-width="1.3" stroke-dasharray="3 3"/>';
+      s += '<path d="M151 46 L156 40 L161 46" fill="none" stroke="' + red + '" stroke-width="1.4"/>';
+      s += vT(156, 154, '击球点', { s:10, w:700, f:'#a3211a' });
+    } else if (type === 'feet'){
+      s += '<rect x="14" y="16" width="212" height="136" rx="10" fill="#f6f1e8"/>';
+      s += '<rect x="104" y="24" width="112" height="70" fill="#d9efe5"/>';
+      s += '<line x1="96" y1="18" x2="96" y2="150" stroke="#2c4038" stroke-width="3.4"/>';
+      s += '<line x1="18" y1="102" x2="222" y2="102" stroke="#2c4038" stroke-width="3.4"/>';
+      s += vT(110, 39, '发球区内', { a:'start', s:10, w:700, f:'#2b6b54' });
+      s += '<g transform="translate(132 62) rotate(18)"><rect x="-11" y="-19" width="22" height="38" rx="11" fill="#c25a12" stroke="#8f3f0c" stroke-width="1.5"/><path d="M-8 -7 H8 M-8 2 H8 M-8 11 H8" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>';
+      s += '<g transform="translate(90 84) rotate(-14)"><rect x="-11" y="-19" width="22" height="38" rx="11" fill="#b3261e" stroke="#7d1712" stroke-width="1.5"/><path d="M-8 -7 H8 M-8 2 H8 M-8 11 H8" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>';
+      s += '<circle cx="90" cy="86" r="27" fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="4 3"/>';
+      s += vT(142, 92, '踩线 ✗', { a:'start', s:10.5, w:750, f:'#a3211a' });
+      s += '<path d="M50 66 Q34 90 48 116" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#' + p + '-arr)"/>';
+      s += vT(118, 148, '移动 / 起跳 / 踩线都违例', { s:9.5, w:700, f:'#a3211a' });
+    } else if (type === 'pause'){
+      s += '<rect x="14" y="16" width="212" height="136" rx="10" fill="#f6f1e8"/>';
+      s += '<path d="M38 116 Q84 96 136 74" fill="none" stroke="#0b7a58" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#' + p + '-green)"/>';
+      s += miniRacket(52, 96, 34, 0.72);
+      s += '<circle cx="98" cy="86" r="16" fill="#fdf0e2" stroke="#c25a12" stroke-width="2"/>';
+      s += '<rect x="90.5" y="78.5" width="5" height="15" rx="1.6" fill="#c25a12"/><rect x="100.5" y="78.5" width="5" height="15" rx="1.6" fill="#c25a12"/>';
+      s += miniShuttle(176, 64, 0.72, 180);
+      s += '<path d="M184 58 Q202 48 230 44 M184 68 Q204 72 230 78" fill="none" stroke="#8a6a45" stroke-width="2.2" stroke-linecap="round"/>';
+      s += vT(118, 148, '开始向前挥拍后停顿 / 回拉', { s:9.8, w:700, f:'#8f3f0c' });
+    } else if (type === 'cork'){
+      s += '<rect x="14" y="16" width="212" height="136" rx="10" fill="#f6f1e8"/>';
+      s += miniShuttle(60, 86, 1.9, 0);
+      s += miniRacket(164, 56, -36, 0.95);
+      s += '<g stroke="#b3261e" stroke-width="2" stroke-linecap="round" fill="none"><path d="M149 49 L149 55 M149 69 L149 75 M136 62 L142 62 M156 62 L162 62"/></g>';
+      s += '<line x1="58" y1="108" x2="58" y2="124" stroke="#0b7a58" stroke-width="1.5"/>';
+      s += vT(60, 140, '应先触球托', { s:10.5, w:750, f:'#0b6b4e' });
+      s += vT(176, 116, '先碰羽毛', { s:10, w:750, f:'#a3211a' });
+    } else if (type === 'spin'){
+      s += '<rect x="14" y="16" width="212" height="136" rx="10" fill="#f6f1e8"/>';
+      s += miniShuttle(92, 86, 1.35, -18);
+      s += '<path d="M72 72 A42 42 0 0 1 148 62" fill="none" stroke="#c25a12" stroke-width="2.5" marker-end="url(#' + p + '-amber)"/>';
+      s += '<path d="M152 100 A42 42 0 0 1 74 112" fill="none" stroke="#c25a12" stroke-width="2.5" marker-end="url(#' + p + '-amber)"/>';
+      s += vT(112, 148, '手腕拧转 → 球翻滚（加旋转）', { s:9.8, w:700, f:'#8f3f0c' });
+    } else if (type === 'miss'){
+      s += '<rect x="14" y="16" width="212" height="136" rx="10" fill="#f6f1e8"/>';
+      s += '<line x1="24" y1="134" x2="216" y2="134" stroke="' + g + '" stroke-width="2"/>';
+      s += miniRacket(66, 60, 30, 0.8);
+      s += '<path d="M44 38 Q84 30 106 54" fill="none" stroke="#0b7a58" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#' + p + '-green)"/>';
+      s += '<path d="M44 92 Q76 108 104 96" fill="none" stroke="#0b7a58" stroke-width="2" stroke-dasharray="5 4" opacity=".55" marker-end="url(#' + p + '-green)"/>';
+      s += miniShuttle(164, 122, 0.78, -90);
+      s += '<path d="M140 46 Q158 76 162 100" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#' + p + '-arr)"/>';
+      s += vT(120, 155, '拍子挥空 · 球落地 = 发球违例', { s:9.6, w:700, f:'#a3211a' });
+    } else if (type === 'out'){
+      var xL = 62, xR = 162.5, yT = 30, yB = 121.5, xS = xL + 1.98 * 15, xLg = xR - 0.76 * 15, yC = (yT + yB) / 2;
+      s += '<rect x="' + xL + '" y="' + yT + '" width="' + (xR - xL) + '" height="' + (yB - yT) + '" fill="#fbf7f0"/>';
+      s += '<rect x="' + xS + '" y="' + yT + '" width="' + (xLg - xS) + '" height="' + (yC - yT) + '" fill="#a6dabf"/>';
+      s += '<rect x="' + xLg + '" y="' + yT + '" width="' + (xR - xLg) + '" height="' + (yB - yT) + '" fill="#f8e3cf"/>';
+      s += '<g stroke="#2c4038" stroke-width="1.6" fill="none"><rect x="' + xL + '" y="' + yT + '" width="' + (xR - xL) + '" height="' + (yB - yT) + '"/>'
+        + '<line x1="' + xS + '" y1="' + yT + '" x2="' + xS + '" y2="' + yB + '"/>'
+        + '<line x1="' + xLg + '" y1="' + yT + '" x2="' + xLg + '" y2="' + yB + '"/>'
+        + '<line x1="' + xS + '" y1="' + yC + '" x2="' + xR + '" y2="' + yC + '"/></g>';
+      s += '<line x1="' + xL + '" y1="' + (yT - 6) + '" x2="' + xL + '" y2="' + (yB + 6) + '" stroke="#0e7c5a" stroke-width="3" stroke-dasharray="5 4"/>';
+      s += vT(92, 21, '前发球线', { s:9, w:700, f:'#2b4a40' });
+      s += '<line x1="160" y1="139" x2="153" y2="126" stroke="#9fb3ab" stroke-width="1" stroke-dasharray="2 2"/>';
+      s += vT(164, 145, '双打后发球线', { s:9, w:700, f:'#2b4a40' });
+      s += vT(xL - 10, 82, '网', { s:9.5, w:700, f:'#0b6b4e' });
+      s += vT((xLg + xR) / 2, yC + 3, '0.76', { rot:-90, s:8.5, w:700, f:'#8f3f0c' });
+      s += vT(117, 53, '有效落点', { s:9.5, w:750, f:'#0b4d39' });
+      s += '<path d="M66 104 Q96 82 129 65" fill="none" stroke="#0b7a58" stroke-width="2" stroke-dasharray="4 3"/>';
+      s += '<circle cx="131" cy="64" r="4" fill="#0b6b4e"/>';
+      s += '<path d="M66 86 Q112 48 157 45" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="4 3"/>';
+      s += '<circle cx="158" cy="45" r="3.6" fill="#b3261e"/>';
+      s += '<path d="M154 39 l7 12 M161 39 l-7 12" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round"/>';
+      s += '<path d="M66 114 Q98 138 122 132" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="4 3"/>';
+      s += '<circle cx="124" cy="131" r="3.6" fill="#b3261e"/>';
+      s += '<path d="M119 125 l7 12 M126 125 l-7 12" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round"/>';
+    } else if (type === 'partner'){
+      var S2 = 10.5, ox = 88, oy = 16, gg = geom(S2, ox, oy);
+      s += '<rect x="' + gg.x0 + '" y="' + gg.y0 + '" width="' + gg.W + '" height="' + gg.L + '" fill="#f6f1e8"/>';
+      s += courtSvg(gg, { lw: 1.3 });
+      var pA1 = { x: gg.x0 + 16, y: (gg.y0 + gg.yTs) / 2 };
+      var pA2 = { x: gg.x1 - 16, y: pA1.y };
+      var pB1 = { x: gg.x1 - 16, y: (gg.yBs + gg.yB) / 2 };
+      var pB2 = { x: gg.x0 + 16, y: pB1.y };
+      s += '<line x1="' + (pA1.x + 11) + '" y1="' + (pA1.y + 9) + '" x2="' + (pB1.x - 9) + '" y2="' + (pB1.y - 11) + '" stroke="#0b7a58" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#' + p + '-green)"/>';
+      s += '<path d="M' + (pB2.x + 3) + ' ' + (pB2.y - 12) + ' Q116 100 123 94" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#' + p + '-arr)"/>';
+      s += '<path d="M119 88 l8 12 M127 88 l-8 12" stroke="#b3261e" stroke-width="1.9" stroke-linecap="round"/>';
+      function tok(p, label, col, ring){
+        var out = '';
+        if (ring) out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="15.5" fill="none" stroke="' + col + '" stroke-width="1.7" opacity=".55"/>';
+        out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="11.5" fill="' + col + '" stroke="#fff" stroke-width="1.8"/>';
+        out += '<text x="' + p.x + '" y="' + (p.y + 3.1) + '" text-anchor="middle" font-size="8.8" font-weight="800" fill="#fff" font-family="inherit">' + label + '</text>';
+        return out;
+      }
+      s += tok(pA2, '甲2', '#4d9b80', false);
+      s += tok(pB2, '乙2', '#d98b4e', false);
+      s += tok(pA1, '甲1', '#0e7c5a', true);
+      s += tok(pB1, '乙1', '#c25a12', true);
+      s += vT(120, 12, '甲1 发球 → 乙1 接发', { s:8.6, w:700, f:'#2b4a40' });
+      s += vT(120, 166, '乙2（同伴）抢接 ✗', { s:8.8, w:750, f:'#a3211a' });
+    }
+
+    s += '<circle cx="219" cy="19" r="10.5" fill="#b3261e"/>'
+      + '<path d="M214.4 14.4 l9.2 9.2 M223.6 14.4 l-9.2 9.2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>';
+    s += '</svg>';
+    return s;
+  }
+
+  var viols = [
+    { type:'high', title:'击球点过高', why:'击球瞬间整只球高于 1.15 m（旧说法“过腰”已被 1.15 m 取代）。', fix:'在腰腹以下高度击球，确保整只球低于 1.15 m。' },
+    { type:'feet', title:'踩线 / 移动 / 离地', why:'发球开始到击球前，双脚必须都有一部分着地、保持不动，且不能碰到发球区界线。', fix:'站进发球区内，和边线留出空隙，击球前脚不挪、不跳。' },
+    { type:'pause', title:'向前挥拍后停顿 / 回拉', why:'发球从球拍第一次向前挥动开始，之后必须连续向前，不能停顿、回拉或做假动作。', fix:'引拍到位后一次连续向前挥出，中途不停。' },
+    { type:'cork', title:'没先击中球托', why:'球拍最初必须击中球托（球头）；先削到羽毛、没先击中球托，即发球违例。', fix:'持球时让球托朝向拍面，先击中球托再带出羽毛。' },
+    { type:'spin', title:'发球加旋转', why:'发球时不得用拧转、切击等动作让球翻滚旋转。', fix:'拍面正对球托，平送或轻弹出去，不加旋转。' },
+    { type:'miss', title:'挥空 / 没击中球', why:'发球开始后若挥拍落空或没打到球，就是发球违例，没有重发或第二次机会。', fix:'等接发方准备好、球放稳后再启动挥拍。' },
+    { type:'out', title:'未落入对角发球区', why:'球下网、出边线、或双打发球落进端线前 0.76 m 带内，都是发球出界；落错区也不算。', fix:'发球斜对角过网并越过前发球线；双打别超过双打后发球线。' },
+    { type:'partner', title:'接发方同伴抢接发球', why:'双打只有对角那名接发球员能接发球；其搭档碰到发球，判接发方违例，发球方得分。', fix:'接发方非接发队员提前让开，把中路让给对角队友。' }
+  ];
+  var violGrid = document.getElementById('viol-grid');
+  if (violGrid){
+    violGrid.innerHTML = viols.map(function(v, i){
+      return '<div class="vcard"><div class="vfig">' + violSvg(v.type, i) + '</div>'
+        + '<h4><span class="vno">' + (i + 1) + '</span>' + v.title + '</h4>'
+        + '<p><b>为什么违例：</b>' + v.why + '</p>'
+        + '<p class="vfix"><b>正确做法：</b>' + v.fix + '</p></div>';
+    }).join('');
+  }
+
+  /* ================= 12 quiz ================= */
+  var quizData = [
+    { q:'单打比赛中，甲以 5:3 领先并轮到甲发球，甲应站在自己的哪个发球区？',
+      opts:['右发球区','左发球区','中线与单打边线之间任意位置','由主裁判指定'], ans:1,
+      why:'单打发球方分数为偶数（含 0）站右发球区，奇数站左发球区。5 是奇数，甲站左发球区，乙站对角（自己的左发球区）。' },
+    { q:'双打的每一格发球区尺寸是多少？',
+      opts:['3.96 m 深 × 3.05 m 宽','4.72 m 深 × 2.59 m 宽','3.96 m 深 × 2.59 m 宽','4.72 m 深 × 3.05 m 宽'], ans:0,
+      why:'双打发球区前界是前发球线（距网 1.98 m），后界是双打后发球线（距端线 0.76 m），所以深 6.70−1.98−0.76＝3.96 m，宽 6.10÷2＝3.05 m。4.72 × 2.59 m 是单打发球区。' },
+    { q:'双打 0:0，甲1 从右发球区发球。乙队赢下这一分后，下一球由谁发球？',
+      opts:['乙1','乙2','甲1','甲2'], ans:1,
+      why:'接发方得分＝换发球，双方位置都不动。乙队现在 1 分（奇数）→ 从左发球区发球；乙2 正站在左区，所以乙2 发球给对角甲2。发球顺序环第二棒是“先接发球员的搭档乙2”。' },
+    { q:'双打发球时，球落在端线与双打后发球线之间的 0.76 m 区域内，怎么判？',
+      opts:['合法，继续比赛','发球出界，接发方得分','重发球','发球方得分'], ans:1,
+      why:'双打发球的后界是双打后发球线而不是端线；落进它后面的 0.76 m 带＝发球出界。但发球被回击进入回合后，这块区域又变成界内，可以正常击球。' },
+    { q:'按现行 BWF 标准规则，发球击球瞬间对球的最高要求是？',
+      opts:['整只球低于发球员腰部','整只球低于 1.15 m','拍头低于握拍手即可','整只球低于球网上沿 1.524 m'], ans:1,
+      why:'自 2018 年起 BWF 采用固定高度规则：击球瞬间整只球低于距地面 1.15 m，取代了旧的“过腰”和“过手（拍头向下）”。只有赛事明确采用替代发球规则时，才按腰部高度＋拍头向下判定。' },
+    { q:'回合中（发球已被合法回击后），球过网后夹在网里或停在网顶，怎么判？',
+      opts:['重发球','击球方违例，对方得分','接球方违例，击球方得分','比赛继续，可以上网击打'], ans:0,
+      why:'发球被回击后，球过网后夹在网里或停在网顶属于“重发球”，该回合无效、原发球员重发、比分不变。注意：发球时出现同样情况算发球违例，不是重发。' },
+    { q:'双打比赛中，发球方赢下这一分后，以下哪项正确？',
+      opts:['原发球员继续发球，本方两人互换发球区，对方不动','换对方发球，双方位置都不动','原发球员继续发球，四个人都换区','由发球方的搭档发球'], ans:0,
+      why:'发球方得分：原发球员继续发球（顺序环不推进），但发球方两人互换发球区，所以他会从另一个发球区发出；接发方位置不动。' },
+    { q:'发球时球拍先碰到羽毛、没有先击中球托，怎么判？',
+      opts:['重发球一次','合法，继续比赛','发球违例，对方得 1 分并获得发球权','只给口头警告'], ans:2,
+      why:'发球合法要件要求球拍最初击中球托（球头）。没先击中球托属发球违例：对方得 1 分，双打中对方同时获得发球权。' },
+    { q:'双打四人发球顺序循环中，0:0 由甲1 先发球。换发球时，第二棒应该是谁？',
+      opts:['乙1（先接发球员）','乙2（先接发球员的搭档）','甲2（先发球员的搭档）','谁接到球谁发'], ans:1,
+      why:'BWF 规则 11.4：首个发球员 → 首个接发球员的搭档 → 首个发球员的搭档 → 首个接发球员，即甲1 → 乙2 → 甲2 → 乙1 → 甲1。接发方赢球后，由新发球方分数奇偶对应发球区里站着的人发球。' },
+    { q:'按现行 21 分制（适用至 2027-01-03），一局打到 29:29 时，下一分怎么决定胜负？',
+      opts:['先到 30 分者赢下该局','必须净胜 2 分，可能打成 32:30','重发球','由裁判抛硬币决定'], ans:0,
+      why:'每局先到 21 分者胜，20 平后需净胜 2 分；但 29 平后采用封顶：先到 30 分者直接获胜，所以 30:29 就结束该局。' },
+    { q:'2027 年 1 月 4 日起生效的 3×15 新赛制，每局怎么计分？',
+      opts:['先到 15 分；14 平后净胜 2 分；20 平后先到 21 分封顶','先到 15 分；14 平后先到 16 分','先到 21 分；20 平后净胜 2 分；30 分封顶','先到 15 分，平分后一直打到领先 2 分，不封顶'], ans:0,
+      why:'BWF 于 2026-04-25 通过 3×15 制，2027-01-04 生效：每局 15 分、14 平后净胜 2 分、21 分封顶；技术间歇改为一方先到 8 分，决胜局一方先到 8 分交换场地，三局两胜不变。' },
+    { q:'球落在边线上（包括单打边线、双打边线、端线、中线），算界内还是界外？',
+      opts:['界外','界内','重发球','看具体是哪一条线'], ans:1,
+      why:'每条线宽 40 mm，并且算作它所围成的场区/发球区的一部分，所以球压线就是界内。但发球时人和脚不能碰线，也不能踩线。' }
+  ];
+  var quizState = { answers:[], done:0, right:0 };
+  var quizList = document.getElementById('quiz-list');
+
+  function answerQuiz(qi, oi){
+    if (quizState.answers[qi] !== undefined) return;
+    var q = quizData[qi], qEl = document.getElementById('q-' + qi);
+    var btns = qEl.querySelectorAll('.opt');
+    quizState.answers[qi] = oi;
+    quizState.done++;
+    var ok = oi === q.ans;
+    if (ok) quizState.right++;
+    Array.prototype.forEach.call(btns, function(b, j){
+      b.disabled = true;
+      if (j === q.ans) b.classList.add('correct');
+      if (j === oi && !ok) b.classList.add('wrong');
+    });
+    qEl.classList.add('answered');
+    updateQuizScore();
+  }
+  function updateQuizScore(){
+    document.getElementById('q-done').textContent = quizState.done;
+    document.getElementById('q-right').textContent = quizState.right;
+    var msg = document.getElementById('quiz-msg');
+    if (quizState.done === quizData.length){
+      msg.textContent = '· 全部答完：答对 ' + quizState.right + ' / ' + quizData.length + ' 题' + (quizState.right === quizData.length ? '，满分！' : '');
+    } else {
+      msg.textContent = '';
+    }
+  }
+  function renderQuiz(){
+    if (!quizList) return;
+    quizState = { answers:[], done:0, right:0 };
+    quizList.innerHTML = quizData.map(function(q, i){
+      var opts = q.opts.map(function(o, j){
+        return '<button class="opt" data-q="' + i + '" data-o="' + j + '">' + String.fromCharCode(65 + j) + '. ' + o + '</button>';
+      }).join('');
+      return '<div class="q" id="q-' + i + '"><div class="qt"><span class="qn">' + (i + 1) + '</span><span>' + q.q + '</span></div>'
+        + '<div class="opts">' + opts + '</div><div class="explain">' + q.why + '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(quizList.querySelectorAll('.opt'), function(btn){
+      btn.addEventListener('click', function(){
+        answerQuiz(parseInt(btn.getAttribute('data-q'), 10), parseInt(btn.getAttribute('data-o'), 10));
+      });
+    });
+    updateQuizScore();
+  }
+  if (quizList){
+    renderQuiz();
+    document.getElementById('quiz-reset').addEventListener('click', renderQuiz);
+  }
+
+  fit();
+})();
+</script>
+</body>
+</html>

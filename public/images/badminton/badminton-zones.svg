@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="520" role="img" aria-label="单打与双打的有效区、发球区对照图" style="max-width: 100%; height: auto;" height="400">
+  
+  <text x="113.2" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">单打</text>
+  
+  <rect x="40" y="40" width="11.04" height="321.6" fill="#7a8c85" fill-opacity="0.30" />
+  <rect x="175.36" y="40" width="11.04" height="321.6" fill="#7a8c85" fill-opacity="0.30" />
+  
+  <rect x="51.04" y="40" width="124.32" height="321.6" fill="#0e7c5a" fill-opacity="0.12" />
+  
+  <rect x="51.04" y="40" width="62.16" height="113.28" fill="#0e7c5a" fill-opacity="0.34" />
+  <rect x="113.2" y="40" width="62.16" height="113.28" fill="#0e7c5a" fill-opacity="0.34" />
+  <rect x="51.04" y="248.32" width="62.16" height="113.28" fill="#0e7c5a" fill-opacity="0.34" />
+  <rect x="113.2" y="248.32" width="62.16" height="113.28" fill="#0e7c5a" fill-opacity="0.34" />
+  
+  <rect x="40" y="40" width="146.4" height="321.6" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" />
+  <g stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4" fill="none">
+    <line x1="51.04" y1="40" x2="51.04" y2="361.6" />
+    <line x1="175.36" y1="40" x2="175.36" y2="361.6" />
+    <line x1="40" y1="58.24" x2="186.4" y2="58.24" />
+    <line x1="40" y1="343.36" x2="186.4" y2="343.36" />
+    <line x1="40" y1="153.28" x2="186.4" y2="153.28" />
+    <line x1="40" y1="248.32" x2="186.4" y2="248.32" />
+    <line x1="113.2" y1="40" x2="113.2" y2="153.28" />
+    <line x1="113.2" y1="248.32" x2="113.2" y2="361.6" />
+  </g>
+  <line x1="32" y1="200.8" x2="194.4" y2="200.8" stroke="currentColor" stroke-opacity="0.8" stroke-width="2.6" stroke-dasharray="6 4" />
+  <circle cx="40" cy="200.8" r="3.4" fill="currentColor" fill-opacity="0.8" />
+  <circle cx="186.4" cy="200.8" r="3.4" fill="currentColor" fill-opacity="0.8" />
+  
+  <g font-size="9.5" font-weight="700" fill="currentColor">
+    <text x="82.1" y="99.6" text-anchor="middle">右发球区</text>
+    <text x="144.3" y="99.6" text-anchor="middle">左发球区</text>
+    <text x="82.1" y="308" text-anchor="middle">左发球区</text>
+    <text x="144.3" y="308" text-anchor="middle">右发球区</text>
+  </g>
+  <g font-size="7.5" font-weight="600" fill="currentColor" fill-opacity="0.75">
+    <text x="82.1" y="112" text-anchor="middle">4.72 × 2.59 m</text>
+    <text x="144.3" y="112" text-anchor="middle">4.72 × 2.59 m</text>
+    <text x="45.5" y="200" text-anchor="middle" transform="rotate(-90 45.5 200)">0.46 m 出界带</text>
+    <text x="181" y="200" text-anchor="middle" transform="rotate(-90 181 200)">0.46 m 出界带</text>
+  </g>
+  <g font-size="9" fill="currentColor" fill-opacity="0.8">
+    <text x="113.2" y="382" text-anchor="middle">有效区 13.40 × 5.18 m</text>
+    <text x="113.2" y="395" text-anchor="middle">发球区 4.72 × 2.59 m</text>
+  </g>
+
+  
+  <text x="403.2" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">双打</text>
+  
+  <rect x="330" y="40" width="146.4" height="321.6" fill="#0e7c5a" fill-opacity="0.12" />
+  
+  <rect x="330" y="40" width="146.4" height="18.24" fill="#c25a12" fill-opacity="0.24" />
+  <rect x="330" y="343.36" width="146.4" height="18.24" fill="#c25a12" fill-opacity="0.24" />
+  
+  <rect x="330" y="58.24" width="73.2" height="95.04" fill="#0e7c5a" fill-opacity="0.34" />
+  <rect x="403.2" y="58.24" width="73.2" height="95.04" fill="#0e7c5a" fill-opacity="0.34" />
+  <rect x="330" y="248.32" width="73.2" height="95.04" fill="#0e7c5a" fill-opacity="0.34" />
+  <rect x="403.2" y="248.32" width="73.2" height="95.04" fill="#0e7c5a" fill-opacity="0.34" />
+  
+  <rect x="330" y="40" width="146.4" height="321.6" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.6" />
+  <g stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4" fill="none">
+    <line x1="341.04" y1="40" x2="341.04" y2="361.6" />
+    <line x1="465.36" y1="40" x2="465.36" y2="361.6" />
+    <line x1="330" y1="58.24" x2="476.4" y2="58.24" />
+    <line x1="330" y1="343.36" x2="476.4" y2="343.36" />
+    <line x1="330" y1="153.28" x2="476.4" y2="153.28" />
+    <line x1="330" y1="248.32" x2="476.4" y2="248.32" />
+    <line x1="403.2" y1="40" x2="403.2" y2="153.28" />
+    <line x1="403.2" y1="248.32" x2="403.2" y2="361.6" />
+  </g>
+  <line x1="322" y1="200.8" x2="484.4" y2="200.8" stroke="currentColor" stroke-opacity="0.8" stroke-width="2.6" stroke-dasharray="6 4" />
+  <circle cx="330" cy="200.8" r="3.4" fill="currentColor" fill-opacity="0.8" />
+  <circle cx="476.4" cy="200.8" r="3.4" fill="currentColor" fill-opacity="0.8" />
+  
+  <g font-size="9.5" font-weight="700" fill="currentColor">
+    <text x="366.6" y="108.8" text-anchor="middle">右发球区</text>
+    <text x="439.8" y="108.8" text-anchor="middle">左发球区</text>
+    <text x="366.6" y="299" text-anchor="middle">左发球区</text>
+    <text x="439.8" y="299" text-anchor="middle">右发球区</text>
+  </g>
+  <g font-size="7.5" font-weight="600" fill="currentColor" fill-opacity="0.75">
+    <text x="366.6" y="121" text-anchor="middle">3.96 × 3.05 m</text>
+    <text x="439.8" y="121" text-anchor="middle">3.96 × 3.05 m</text>
+  </g>
+  <g font-size="8" font-weight="700" fill="#96561a">
+    <text x="403.2" y="53" text-anchor="middle">0.76 m 发球出界带</text>
+    <text x="403.2" y="356.5" text-anchor="middle">0.76 m 发球出界带</text>
+  </g>
+  <g font-size="9" fill="currentColor" fill-opacity="0.8">
+    <text x="403.2" y="382" text-anchor="middle">有效区 13.40 × 6.10 m</text>
+    <text x="403.2" y="395" text-anchor="middle">发球区 3.96 × 3.05 m</text>
+  </g>
+</svg>

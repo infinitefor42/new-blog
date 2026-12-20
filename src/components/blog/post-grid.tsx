@@ -1,5 +1,6 @@
 import { BlogCard } from "./blog-card";
 import type { PostPreview } from "@/lib/posts";
+import { formatDate } from "@/lib/format";
 
 interface PostGridProps {
   posts: PostPreview[];
@@ -19,7 +20,12 @@ export function PostGrid({ posts, emptyText = "暂无文章" }: PostGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
       {posts.map((post, index) => (
-        <BlogCard key={post.slug} post={post} index={index} />
+        <BlogCard
+          key={post.slug}
+          post={post}
+          index={index}
+          dateLabel={formatDate(post.date)}
+        />
       ))}
     </div>
   );

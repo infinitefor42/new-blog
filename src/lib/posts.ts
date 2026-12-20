@@ -43,6 +43,12 @@ function generateExcerpt(content: string): string {
   return clean.length > 120 ? clean.slice(0, 120) + "..." : clean;
 }
 
+/** 摘要：优先用 frontmatter 手写的 excerpt，未填则自动截取正文前 120 字 */
+function resolveExcerpt(data: Record<string, unknown>, content: string): string {
+  const custom = typeof data.excerpt === "string" ? data.excerpt.trim() : "";
+  return custom || generateExcerpt(content);
+}
+
 /** 把 frontmatter 的 date 解析为时间戳（含时分秒；无效值回退为 0） */
 function toTimestamp(value: unknown): number {
   const t = value ? new Date(String(value)).getTime() : NaN;
@@ -95,7 +101,7 @@ export function getAllPosts(): PostPreview[] {
         tags,
         categories,
         series: data.series ? String(data.series) : undefined,
-        excerpt: generateExcerpt(content),
+        excerpt: resolveExcerpt(data, content),
         readingTime: estimateReadingTime(content),
       } satisfies PostPreview,
       // 用完整时间戳排序：同一天的文章也有确定的先后
@@ -171,7 +177,7 @@ export function getPostBySlug(slug: string): PostMeta | null {
       : "1970-01-01",
     tags,
     categories,
-    excerpt: generateExcerpt(content),
+    excerpt: resolveExcerpt(data, content),
     readingTime: estimateReadingTime(content),
     content: normalizeDisplayMath(content),
   };
@@ -346,7 +352,7 @@ export function getSearchIndex(): PostSearchDoc[] {
             : "1970-01-01",
           categories: asArray(data.categories),
           tags: asArray(data.tags),
-          excerpt: generateExcerpt(content),
+          excerpt: resolveExcerpt(data, content),
           text: toPlainText(content),
         } satisfies PostSearchDoc,
         timestamp: toTimestamp(data.date),

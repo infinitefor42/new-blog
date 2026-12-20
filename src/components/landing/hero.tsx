@@ -30,10 +30,12 @@ const socialLinks = [
 export function Hero() {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* 背景装饰 */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[20%] left-[10%] w-[600px] h-[600px] bg-warm-gray/20 dark:bg-warm-gray/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[20%] right-[10%] w-[500px] h-[500px] bg-warm-gray/15 dark:bg-warm-gray/5 rounded-full blur-[100px]" />
+      {/* 背景装饰（底部渐隐遮罩：模糊球超出下边缘被 overflow 硬裁剪会产生全宽色差线，
+          用 mask 让色晕在到达 section 边界前自然消隐） */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none [mask-image:linear-gradient(to_bottom,black_55%,transparent_96%)] [-webkit-mask-image:linear-gradient(to_bottom,black_55%,transparent_96%)]">
+        {/* 暗色模式用 rice-white 3% 替代米色 5%：更贴近 #121212 底色，避免局部泛白斑 */}
+        <div className="absolute top-[20%] left-[10%] w-[600px] h-[600px] bg-warm-gray/20 dark:bg-rice-white/[0.03] rounded-full blur-[120px]" />
+        <div className="absolute bottom-[20%] right-[10%] w-[500px] h-[500px] bg-warm-gray/15 dark:bg-rice-white/[0.03] rounded-full blur-[100px]" />
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -152,6 +154,10 @@ export function Hero() {
               })}
             </motion.div>
           </div>
+
+          {/* 底部留白：矮视口下内容超出一屏，为 absolute 定位的滚动指示器
+              （高 45.5px + bottom-8）预留空间，避免与上方社交胶囊重叠 */}
+          <div aria-hidden="true" className="h-24" />
 
           {/* 滚动指示器 */}
           <motion.div

@@ -7,6 +7,7 @@ import { FiArrowRight, FiCalendar, FiClock, FiTag } from "react-icons/fi";
 import type { PostPreview } from "@/lib/posts";
 import { appleEasing, createContainerVariants, createCardVariants } from "@/lib/animations";
 import { BorderGlow } from "@/components/common/border-glow";
+import { formatDate } from "@/lib/format";
 
 interface BlogPreviewProps {
   posts: PostPreview[];
@@ -94,10 +95,10 @@ export function BlogPreview({ posts }: BlogPreviewProps) {
                       {post.excerpt}
                     </p>
 
-                    <div className="flex items-center gap-4 text-sm text-ink-gray/50 dark:text-rice-white-dim/50">
+                    <div className="flex items-center gap-4 text-sm text-ink-gray/70 dark:text-rice-white-dim/70">
                       <span className="flex items-center gap-1.5">
                         <FiCalendar className="w-4 h-4" />
-                        {new Date(post.date).toLocaleDateString("zh-CN", { year: "numeric", month: "short", day: "numeric" })}
+                        {formatDate(post.date)}
                       </span>
                       <span className="flex items-center gap-1.5">
                         <FiClock className="w-4 h-4" />

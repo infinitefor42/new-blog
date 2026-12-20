@@ -549,10 +549,18 @@ body > * {
    KaTeX 用 SVG 渲染伸缩括号等符号，加 height: auto 会破坏其尺寸计算。 */
 .prose [align="center"] > svg,
 .prose figure > svg,
-.prose iframe,
 .prose video {
   max-width: 100%;
   height: auto;
+}
+
+/* 互动页面（git 模拟器 / 动画 / 小测）用 iframe 嵌入，高度由页面内脚本自适应 */
+.prose iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+  margin: 1.6em 0;
 }
 
 .prose img {

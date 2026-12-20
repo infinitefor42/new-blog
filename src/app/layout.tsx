@@ -5,6 +5,7 @@ import { Providers } from "@/components/providers";
 import { ThemeScript } from "@/components/theme-script";
 import { ServiceWorkerRegister } from "@/components/common/service-worker-register";
 import { PageViewTracker } from "@/components/common/page-view-tracker";
+import { ThemeColorMeta } from "@/components/common/theme-color-meta";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
@@ -53,6 +54,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // 仅作为无 JS / 首屏脚本执行前的兜底；实际值由 ThemeColorMeta 按 html.dark 类改写，
+  // 这样手动切换主题时浏览器地址栏/状态栏颜色才会跟着变
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F5EDE0" },
     { media: "(prefers-color-scheme: dark)", color: "#121212" },
@@ -78,6 +81,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
+        <ThemeColorMeta />
         <PageViewTracker />
         <ServiceWorkerRegister />
       </body>

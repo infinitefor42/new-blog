@@ -3,6 +3,7 @@ import { getAllPosts } from "@/lib/posts";
 import Link from "next/link";
 import { FiCalendar, FiClock } from "react-icons/fi";
 import { BorderGlow } from "@/components/common/border-glow";
+import { formatMonthDay } from "@/lib/format";
 
 export default function ArchivePage() {
   const posts = getAllPosts();
@@ -47,10 +48,10 @@ export default function ArchivePage() {
                         <p className="text-sm text-ink-gray/60 dark:text-rice-white-dim/60 line-clamp-2 mb-3">
                           {post.excerpt}
                         </p>
-                        <div className="flex items-center gap-4 text-xs text-ink-gray/50 dark:text-rice-white-dim/50">
+                        <div className="flex items-center gap-4 text-xs text-ink-gray/70 dark:text-rice-white-dim/70">
                           <span className="flex items-center gap-1">
                             <FiCalendar className="w-3.5 h-3.5" />
-                            {new Date(post.date).toLocaleDateString("zh-CN", { month: "long", day: "numeric" })}
+                            {formatMonthDay(post.date)}
                           </span>
                           <span className="flex items-center gap-1">
                             <FiClock className="w-3.5 h-3.5" />

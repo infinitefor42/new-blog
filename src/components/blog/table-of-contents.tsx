@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX } from "react-icons/fi";
 import { ListMorphIcon } from "@/components/common/morph-icon";
@@ -46,38 +46,76 @@ export function TableOfContents({ markdown }: { markdown: string }) {
   const headings = useMemo(() => extractHeadings(markdown), [markdown]);
   const [activeId, setActiveId] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
-  // Intersection Observer 追踪当前标题
+  // 追踪当前阅读到的标题：取「已越过顶部阈值线的最后一个标题」。
+  // 不再用 IntersectionObserver——它在多个标题同时可见时会取最后进入的那个，
+  // 向上滚动时高亮会停在错误项上。
   useEffect(() => {
     if (headings.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      // 阈值与 .prose 标题的 scroll-margin-top（6rem）对齐，避免标题被固定导航遮住时高亮滞后
+      const threshold = 96;
+      let current = headings[0].id;
+
+      for (const h of headings) {
+        const el = document.getElementById(h.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top - threshold <= 0) {
+          current = h.id;
+        } else {
+          break;
         }
-      },
-      { rootMargin: "-80px 0px -70% 0px", threshold: 0 }
-    );
+      }
 
-    for (const h of headings) {
-      const el = document.getElementById(h.id);
-      if (el) observer.observe(el);
-    }
+      // 滚到底部时高亮最后一项（末尾几个标题可能永远达不到阈值线）
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+      if (atBottom) current = headings[headings.length - 1].id;
 
-    return () => observer.disconnect();
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [headings]);
 
-  // 抽屉打开时锁定背景滚动
+  // 抽屉打开：Esc 关闭 + 背景滚动锁 + 焦点移入抽屉；关闭后焦点归还触发按钮
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = "";
-      };
-    }
+    if (!mobileOpen) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    drawerRef.current?.querySelector<HTMLElement>("button")?.focus();
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+      triggerRef.current?.focus();
+    };
   }, [mobileOpen]);
 
   const scrollTo = useCallback((id: string) => {
@@ -94,7 +132,7 @@ export function TableOfContents({ markdown }: { markdown: string }) {
     <>
       {/* 桌面端：右侧固定目录（≥1360px 才展示，避免与 max-w-3xl 正文相贴） */}
       <nav className="hidden min-[1360px]:block fixed right-8 top-28 w-56 max-h-[calc(100vh-10rem)] overflow-y-auto z-50">
-        <div className="text-xs font-medium text-ink-gray/40 dark:text-rice-white-dim/40 mb-3 tracking-wider uppercase sticky top-0 bg-paper-bg/80 dark:bg-ink-deep/80 backdrop-blur-sm py-1">
+        <div className="text-xs font-medium text-ink-gray/60 dark:text-rice-white-dim/60 mb-3 tracking-wider uppercase sticky top-0 bg-paper-bg/80 dark:bg-ink-deep/80 backdrop-blur-sm py-1">
           目录
         </div>
         <ul className="space-y-1">
@@ -108,7 +146,7 @@ export function TableOfContents({ markdown }: { markdown: string }) {
                   ${h.level === 3 ? "pl-6" : "pl-3"}
                   ${activeId === h.id
                     ? "border-ink-black dark:border-rice-white text-ink-black dark:text-rice-white font-medium"
-                    : "border-transparent text-ink-gray/50 dark:text-rice-white-dim/50 hover:text-ink-gray dark:hover:text-rice-white-dim hover:border-warm-gray dark:hover:border-warm-gray-dark"
+                    : "border-transparent text-ink-gray/70 dark:text-rice-white-dim/70 hover:text-ink-gray dark:hover:text-rice-white-dim hover:border-warm-gray dark:hover:border-warm-gray-dark"
                   }`}
               >
                 {h.text}
@@ -121,6 +159,7 @@ export function TableOfContents({ markdown }: { markdown: string }) {
       {/* 移动端：浮动按钮 + 右侧滑入抽屉 */}
       <div className="min-[1360px]:hidden">
         <button
+          ref={triggerRef}
           onClick={() => setMobileOpen(!mobileOpen)}
           className="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full flex items-center justify-center
             bg-paper-bg/90 dark:bg-ink-deep/90 backdrop-blur-md
@@ -146,6 +185,10 @@ export function TableOfContents({ markdown }: { markdown: string }) {
               />
               {/* 抽屉：从右侧滑入 */}
               <motion.nav
+                ref={drawerRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="文章目录"
                 initial={{ x: "100%" }}
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
@@ -153,7 +196,7 @@ export function TableOfContents({ markdown }: { markdown: string }) {
                 className="fixed inset-y-0 right-0 z-[70] w-[85%] max-w-[320px]
                   bg-paper-bg dark:bg-ink-deep shadow-2xl flex flex-col"
               >
-                <div className="px-6 pt-8 pb-5 text-xs font-medium text-ink-gray/40 dark:text-rice-white-dim/40 tracking-widest">
+                <div className="px-6 pt-8 pb-5 text-xs font-medium text-ink-gray/60 dark:text-rice-white-dim/60 tracking-widest">
                   目录
                 </div>
                 <ul className="flex-1 overflow-y-auto px-6 space-y-3 pb-6">
@@ -173,7 +216,7 @@ export function TableOfContents({ markdown }: { markdown: string }) {
                         <span className={`truncate font-song ${h.level === 3 ? "text-xs" : "text-sm"}`}>
                           {h.text}
                         </span>
-                        <span className="text-xs text-ink-gray/40 dark:text-rice-white-dim/40 tabular-nums shrink-0">
+                        <span className="text-xs text-ink-gray/60 dark:text-rice-white-dim/60 tabular-nums shrink-0">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                       </button>

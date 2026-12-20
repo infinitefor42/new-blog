@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiSearch, FiCalendar, FiClock, FiTag } from "react-icons/fi";
 import type { PostSearchDoc } from "@/lib/posts";
+import { formatDate } from "@/lib/format";
+
+/** 索引加载状态：idle 未开始 / loading 拉取中 / ready 就绪 / error 失败（可重试） */
+type IndexStatus = "idle" | "loading" | "ready" | "error";
 
 interface ScoredDoc {
   doc: PostSearchDoc;
@@ -50,27 +54,38 @@ function highlight(text: string, needle: string) {
 export function SearchClient() {
   const [query, setQuery] = useState("");
   const [docs, setDocs] = useState<PostSearchDoc[] | null>(null);
+  const [status, setStatus] = useState<IndexStatus>("idle");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // 首次输入时才拉取索引，保持搜索页初始加载轻量
-  useEffect(() => {
-    if (!query.trim() || docs) return;
-    let cancelled = false;
-    fetch("/search-index.json")
-      .then((res) => res.json())
-      .then((data: PostSearchDoc[]) => {
-        if (!cancelled) setDocs(data);
-      })
-      .catch(() => {
-        if (!cancelled) setDocs([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [query, docs]);
+  // 索引与关键词无关（拉的是整份索引），所以请求本身不需要随输入取消。
+  // 之前把 status 放进 effect 依赖并在 setStatus("loading") 后清理 cancelled，
+  // 会导致状态一变就重跑 effect、把上一次请求的回调作废，界面永久停在「加载中」。
+  // 现在把加载动作抽成独立函数，effect 只负责决定「何时发起」。
+  const loadIndex = useCallback(async () => {
+    setStatus("loading");
+    try {
+      const res = await fetch("/search-index.json");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data: PostSearchDoc[] = await res.json();
+      setDocs(data);
+      setStatus("ready");
+    } catch {
+      // 不写入空数组，否则会被误判为「已加载完成」而无法重试
+      setStatus("error");
+    }
+  }, []);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    if (query.trim() && !docs && status === "idle") {
+      loadIndex();
+    }
+  }, [query, docs, status, loadIndex]);
+
+  useEffect(() => {
+    // 触屏设备不自动聚焦：会直接弹出软键盘，把结果区顶到屏幕外
+    if (window.matchMedia("(hover: hover)").matches) {
+      inputRef.current?.focus();
+    }
   }, []);
 
   const results = useMemo<ScoredDoc[]>(() => {
@@ -124,13 +139,38 @@ export function SearchClient() {
       </div>
 
       {!trimmed && (
-        <p className="text-center text-sm text-ink-gray/40 dark:text-rice-white-dim/40 py-12">
+        <p className="text-center text-sm text-ink-gray/60 dark:text-rice-white-dim/60 py-12">
           输入关键词开始搜索，支持标题、摘要与正文全文
         </p>
       )}
 
-      {trimmed && (
-        <p className="text-sm text-ink-gray/50 dark:text-rice-white-dim/50 mb-6">
+      {trimmed && status === "loading" && (
+        <p className="text-center text-sm text-ink-gray/60 dark:text-rice-white-dim/60 py-12">
+          正在加载搜索索引…
+        </p>
+      )}
+
+      {trimmed && status === "error" && (
+        <div className="text-center py-12">
+          <p className="text-sm text-ink-gray/60 dark:text-rice-white-dim/60 mb-4">
+            搜索索引加载失败，请检查网络后重试
+          </p>
+          <button
+            type="button"
+            onClick={() => setStatus("idle")}
+            className="inline-flex items-center px-5 py-2.5 rounded-xl text-sm font-medium
+              border border-warm-gray/40 dark:border-warm-gray-dark/40
+              text-ink-black dark:text-rice-white
+              hover:bg-ink-black/5 dark:hover:bg-rice-white/5
+              transition-colors duration-200"
+          >
+            重试
+          </button>
+        </div>
+      )}
+
+      {trimmed && status === "ready" && (
+        <p className="text-sm text-ink-gray/70 dark:text-rice-white-dim/70 mb-6">
           {results.length} 条结果
         </p>
       )}
@@ -156,7 +196,7 @@ export function SearchClient() {
                       key={tag}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs
                         bg-ink-black/[0.04] dark:bg-rice-white/[0.06]
-                        text-ink-gray/70 dark:text-rice-white-dim/70"
+                        text-ink-gray/80 dark:text-rice-white-dim/80"
                     >
                       <FiTag className="w-3 h-3" />
                       {tag}
@@ -168,18 +208,14 @@ export function SearchClient() {
                   {titleHit ? highlight(doc.title, trimmed) : doc.title}
                 </h2>
 
-                <p className="text-sm text-ink-gray/70 dark:text-rice-white-dim/70 line-clamp-2 mb-3">
+                <p className="text-sm text-ink-gray/80 dark:text-rice-white-dim/80 line-clamp-2 mb-3">
                   {snippet ? highlight(snippet, trimmed) : doc.excerpt}
                 </p>
 
-                <div className="flex items-center gap-4 text-xs text-ink-gray/50 dark:text-rice-white-dim/50">
+                <div className="flex items-center gap-4 text-xs text-ink-gray/70 dark:text-rice-white-dim/70">
                   <span className="flex items-center gap-1.5">
                     <FiCalendar className="w-3.5 h-3.5" />
-                    {new Date(doc.date).toLocaleDateString("zh-CN", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
+                    {formatDate(doc.date)}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <FiClock className="w-3.5 h-3.5" />
@@ -192,8 +228,8 @@ export function SearchClient() {
         </AnimatePresence>
       </div>
 
-      {trimmed && docs && results.length === 0 && (
-        <p className="text-center font-song text-xl text-ink-gray/40 dark:text-rice-white-dim/40 py-16">
+      {trimmed && status === "ready" && results.length === 0 && (
+        <p className="text-center font-song text-xl text-ink-gray/50 dark:text-rice-white-dim/50 py-16">
           未找到匹配的文章
         </p>
       )}
